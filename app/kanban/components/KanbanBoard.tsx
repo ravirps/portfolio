@@ -308,20 +308,20 @@ export default function KanbanBoard({ initialColumns }: KanbanBoardProps) {
           {columns.map((column) => (
             <div
               key={column.id}
-              className="flex flex-col bg-slate-800/50 backdrop-blur-sm rounded-lg p-4 border-2 border-slate-700/50"
+              className="flex flex-col bg-white dark:bg-gray-800 rounded-xl p-4 border-2 border-gray-200 dark:border-gray-700 shadow-sm"
             >
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-white">{column.title}</h2>
-                <span className="text-sm text-slate-400 bg-slate-700/50 px-2 py-1 rounded">
+              <div className="flex items-center justify-between mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
+                <h2 className="text-base font-bold text-gray-800 dark:text-white">{column.title}</h2>
+                <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2.5 py-1 rounded-full">
                   {column.tasks.length}
                 </span>
               </div>
               <div className="flex-1 space-y-3 min-h-[400px]">
                 {column.tasks.map((task) => (
-                  <div key={task.id} className="rounded-lg border bg-card p-4 cursor-pointer hover:shadow-lg transition-shadow">
-                    <h3 className="font-medium text-white text-sm mb-1">{task.title}</h3>
+                  <div key={task.id} className="rounded-lg border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-3 cursor-pointer hover:shadow-md transition-all">
+                    <h3 className="font-semibold text-gray-900 dark:text-white text-sm mb-1">{task.title}</h3>
                     {task.description && (
-                      <p className="text-sm text-slate-400 line-clamp-2">{task.description}</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-400 line-clamp-2">{task.description}</p>
                     )}
                   </div>
                 ))}

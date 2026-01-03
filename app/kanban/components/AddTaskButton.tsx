@@ -11,10 +11,10 @@ export default function AddTaskButton({ onClick }: AddTaskButtonProps) {
   return (
     <Button
       onClick={onClick}
-      className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white shadow-lg"
+      className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white shadow-lg hover:shadow-xl transition-all"
     >
-      <Plus className="w-4 h-4 mr-2" />
-      Add Task
+      <Plus className="w-5 h-5 mr-2" />
+      Add New Task
     </Button>
   );
 }
