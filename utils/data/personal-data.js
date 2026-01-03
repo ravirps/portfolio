@@ -1,9 +1,9 @@
 export const personalData = {
   name: "Ravi Pratap Singh",
   profile: '/profile.png',
-  designation: "Software Engineer (SDE 2)",
-  description: "Experienced Software Engineer with a focus on frontend development, specializing in React.js, TypeScript, and Mapbox integration. Proven track record in implementing performance optimizations, developing configurable UI components, and enhancing development workflows. Chemical Engineering graduate from IIT Varanasi with strong problem-solving skills and a passion for creating efficient, user-friendly applications.",
-  email: 'ravipratap.singh.che17@itbhu.ac.in',
+  designation: "Software Engineer (SDE 2) | React/TypeScript Specialist",
+  description: "Software Engineer with 4.5+ years at AiDash building enterprise SaaS platforms. Specialized in React development and geospatial visualization. Architected Server-Driven UI framework and delivered solutions serving 100+ B2B clients. IIT (BHU) Varanasi graduate with strong foundation in algorithms and scalable system design.",
+  email: 'raviand26748@gmail.com',
   phone: '+91 8601065279',
   address: 'Bangalore, India',
   github: 'https://github.com/ravisingh',

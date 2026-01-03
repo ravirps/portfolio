@@ -54,17 +54,49 @@ function Experience() {
                           {experience.duration}
                         </p>
                       </div>
-                      <div className="flex items-center gap-x-8 px-3 py-5">
-                        <div className="text-violet-500  transition-all duration-300 hover:scale-125">
+                      <div className="flex items-start gap-x-8 px-3 py-5">
+                        <div className="text-violet-500 transition-all duration-300 hover:scale-125">
                           <BsPersonWorkspace size={36} />
                         </div>
-                        <div>
+                        <div className="flex-1">
                           <p className="text-base sm:text-xl mb-2 font-medium uppercase">
                             {experience.title}
                           </p>
-                          <p className="text-sm sm:text-base">
+                          <p className="text-sm sm:text-base mb-2 font-semibold text-pink-500">
                             {experience.company}
                           </p>
+                          {experience.location && (
+                            <p className="text-xs sm:text-sm text-gray-400 mb-3">
+                              📍 {experience.location}
+                            </p>
+                          )}
+                          {experience.description && (
+                            <p className="text-sm text-gray-300 italic mb-4">
+                              {experience.description}
+                            </p>
+                          )}
+                          {experience.responsibilities && experience.responsibilities.length > 0 && (
+                            <div className="mt-4">
+                              <p className="text-sm font-semibold text-[#16f2b3] mb-2">Key Achievements:</p>
+                              <ul className="list-disc list-inside space-y-2 text-xs sm:text-sm text-gray-300">
+                                {experience.responsibilities.slice(0, 5).map((resp, idx) => (
+                                  <li key={idx} className="leading-relaxed">{resp}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                          {experience.technologies && experience.technologies.length > 0 && (
+                            <div className="mt-4">
+                              <p className="text-sm font-semibold text-[#16f2b3] mb-2">Technologies:</p>
+                              <div className="flex flex-wrap gap-2">
+                                {experience.technologies.map((tech, idx) => (
+                                  <span key={idx} className="text-xs px-2 py-1 bg-violet-500/10 text-violet-400 rounded-md border border-violet-500/20">
+                                    {tech}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
