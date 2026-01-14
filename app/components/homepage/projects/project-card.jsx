@@ -90,7 +90,7 @@ function ProjectCard({ project }) {
               className="w-full flex items-center justify-center gap-3 bg-gradient-to-r from-violet-600 to-pink-500 hover:from-pink-500 hover:to-violet-600 px-6 py-3 rounded-lg text-white font-semibold transition-all duration-300 transform hover:scale-105 hover:shadow-[0_0_30px_rgba(168,85,247,0.4)]"
             >
               <FaPlay className="w-5 h-5" />
-              <span className="text-base lg:text-lg">Launch Kanban Board</span>
+              <span className="text-base lg:text-lg">{project.launchText}</span>
             </Link>
           </div>
         )}

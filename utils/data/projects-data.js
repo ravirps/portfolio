@@ -22,6 +22,7 @@ export const projectsData = [
             'Beautiful Modern Design'
         ],
         code: '',
+        launchText: 'Launch Gmail Organizer',
         demo: '/gmail-organizer',
         image: '',
     },
@@ -49,6 +50,7 @@ export const projectsData = [
         ],
         code: '',
         demo: '/kanban',
+        launchText: 'Launch Kanban Board',
         image: '',
     }
 ];

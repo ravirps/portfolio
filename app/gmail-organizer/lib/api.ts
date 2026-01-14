@@ -1,6 +1,6 @@
 import { Rule, GmailLabel, GmailMessage, AutoRunResult, BackendResponse } from '../types';
 
-const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5000';
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5001';
 
 /**
  * Helper function to make authenticated requests to the backend
@@ -23,9 +23,13 @@ async function fetchBackend<T = any>(
     const data = await response.json();
 
     if (!response.ok) {
+      // Include status code in error message for better error handling
+      const errorMessage = data.error || data.message || 'Request failed';
       return {
         success: false,
-        error: data.error || data.message || 'Request failed',
+        error: response.status === 401 || response.status === 403 
+          ? `Authentication error (${response.status}): ${errorMessage}` 
+          : errorMessage,
       };
     }
 
@@ -94,10 +98,17 @@ export async function runAutoRules(
   accessToken: string,
   query: string,
   rules: Rule[]
-): Promise<BackendResponse<AutoRunResult>> {
-  return fetchBackend<AutoRunResult>('/gmail/run-rules', accessToken, {
+): Promise<BackendResponse<{ processed: number; modified: number }>> {
+  // Convert frontend rules to backend format
+  const backendRules = rules.map(rule => ({
+    condition: rule.condition === 'contains' ? 'subject' : rule.condition, // Backend only supports 'sender' | 'subject'
+    value: rule.value,
+    labelId: rule.labelId,
+  }));
+
+  return fetchBackend<{ processed: number; modified: number }>('/gmail/run-rules', accessToken, {
     method: 'POST',
-    body: JSON.stringify({ query, rules }),
+    body: JSON.stringify({ query, rules: backendRules }),
   });
 }
 

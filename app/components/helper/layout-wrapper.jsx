@@ -9,9 +9,10 @@ export default function LayoutWrapper({ children }) {
   const pathname = usePathname();
   const isBiodataPage = pathname === "/biodata";
   const isKanbanPage = pathname?.startsWith("/kanban");
+  const isGmailOrganizerPage = pathname?.startsWith("/gmail-organizer");
 
-  // For Kanban page, return minimal layout without portfolio styling
-  if (isKanbanPage) {
+  // For Kanban and Gmail Organizer pages, return minimal layout without portfolio styling
+  if (isKanbanPage || isGmailOrganizerPage) {
     return <>{children}</>;
   }
 

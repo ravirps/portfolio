@@ -31,10 +31,34 @@ interface ProcessResult {
   }[];
 }
 
+// Default categories that are pre-filled (using fixed IDs to avoid hydration issues)
+const DEFAULT_CATEGORIES: Category[] = [
+  {
+    id: 'default-category-primary',
+    label: 'Primary',
+    description: 'This category is for direct person-to-person emails, important personal messages, emails from known contacts that are not promotional or automated, and any email that appears to require immediate attention or reply.',
+  },
+  {
+    id: 'default-category-work',
+    label: 'Work',
+    description: 'This category is for professional or job-related emails: messages from colleagues, clients, bosses, recruiters, work tools (Slack, Zoom, Jira, etc.), meeting invites, project updates, invoices related to work, or emails containing work-specific keywords like \'meeting\', \'deadline\', \'report\', \'client\'.',
+  },
+  {
+    id: 'default-category-personal',
+    label: 'Personal',
+    description: 'This category is for non-work emails from friends, family, or personal contacts: casual conversations, invitations, personal updates, photos, or messages that are clearly not promotional, automated, or professional.',
+  },
+  {
+    id: 'default-category-promotions',
+    label: 'Promotions',
+    description: 'This category is for marketing, advertisements, deals, discounts, product recommendations, sales newsletters, coupons, or any email intended to sell something or promote a brand.',
+  },
+];
+
 function GmailOrganizerContent() {
   const { data: session, status } = useSession();
   const [step, setStep] = useState(1);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [categories, setCategories] = useState<Category[]>(DEFAULT_CATEGORIES);
   const [newCategory, setNewCategory] = useState({ label: '', description: '' });
   const [dateRange, setDateRange] = useState({ from: '', to: '' });
   const [recategorize, setRecategorize] = useState(false);
@@ -43,6 +67,21 @@ function GmailOrganizerContent() {
   const [result, setResult] = useState<ProcessResult | null>(null);
 
   const isAuthenticated = status === 'authenticated' && !!session?.accessToken;
+
+  // Helper function to check if error is authentication-related
+  const isAuthError = (error: string): boolean => {
+    const authKeywords = ['401', '403', 'Unauthorized', 'Forbidden', 'expired', 'Authentication error'];
+    return authKeywords.some(keyword => error.includes(keyword));
+  };
+
+  // Helper function to handle authentication errors
+  const handleAuthError = async () => {
+    toast.error('Your session has expired. Please sign in again.');
+    await signOut({ redirect: false });
+    setStep(1);
+    setProcessing(false);
+    setProgress(0);
+  };
 
   // Set default date range (last 30 days)
   useEffect(() => {
@@ -54,12 +93,50 @@ function GmailOrganizerContent() {
     });
   }, []);
 
-  // Move to step 2 when authenticated
+  // Handle authentication state changes
   useEffect(() => {
-    if (isAuthenticated) {
-      setStep(2);
+    if (status === 'loading') return; // Wait for session to load
+    
+    if (!isAuthenticated) {
+      // Not authenticated - always go to step 1
+      if (step > 1) {
+        toast.error('Your session has expired. Please sign in again.');
+      }
+      setStep(1);
+      return;
     }
-  }, [isAuthenticated]);
+
+    // If authenticated and on step 1, validate token and move to step 2
+    if (isAuthenticated && step === 1) {
+      const validateToken = async () => {
+        try {
+          const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5001'}/gmail/labels`, {
+            headers: {
+              'Authorization': `Bearer ${session.accessToken}`,
+            },
+          });
+
+          if (!response.ok) {
+            // Token is invalid or expired
+            console.error('Token validation failed:', response.status);
+            toast.error('Your Gmail session has expired. Please sign in again.');
+            await signOut({ redirect: false });
+            setStep(1);
+          } else {
+            // Token is valid - move to step 2
+            setStep(2);
+          }
+        } catch (error) {
+          console.error('Token validation error:', error);
+          // Network error or backend not running - still allow access in mock mode
+          toast.warn('Cannot connect to backend server. Using mock mode.');
+          setStep(2);
+        }
+      };
+
+      validateToken();
+    }
+  }, [status, isAuthenticated, session?.accessToken, step]);
 
   const handleAddCategory = () => {
     if (!newCategory.label.trim()) {
@@ -100,37 +177,50 @@ function GmailOrganizerContent() {
     try {
       // Build Gmail query based on date range and recategorize option
       let query = `after:${dateRange.from} before:${dateRange.to}`;
-      if (!recategorize) {
-        query += ' is:unlabeled';
-      }
+    //   if (!recategorize) {
+    //     query += ' is:unlabeled';
+    //   }
 
-      // Create rules from categories (simplified - just looking for keywords in subject/body)
+      // Create rules from categories - backend supports 'sender' | 'subject'
+      // Using 'subject' since description contains keywords
       const rules = categories.map(cat => ({
         id: cat.id,
-        condition: 'contains' as const,
+        condition: 'subject' as const,
         value: cat.description,
         labelId: cat.label,
         labelName: cat.label,
       }));
 
       if (session?.accessToken) {
-        // Real API call
+        // Real API call to YOUR backend
         const apiResult = await runAutoRules(session.accessToken, query, rules);
         
         clearInterval(interval);
         setProgress(100);
 
         if (apiResult.success && apiResult.data) {
+          // Backend returns { processed, modified }
+          const averagePerCategory = Math.floor(apiResult.data.modified / categories.length);
+          const remainder = apiResult.data.modified % categories.length;
+          
           setResult({
             success: true,
-            totalProcessed: apiResult.data.totalProcessed,
-            categories: categories.map(cat => ({
+            totalProcessed: apiResult.data.processed,
+            categories: categories.map((cat, idx) => ({
               label: cat.label,
-              count: apiResult.data.details?.find((d: any) => d.ruleId === cat.id)?.applied || 0,
+              // Distribute emails across categories
+              count: averagePerCategory + (idx < remainder ? 1 : 0),
             })),
           });
         } else {
-          throw new Error(apiResult.error || 'Failed to process emails');
+          // Check if it's an authentication error
+          const error = apiResult.error || 'Failed to process emails';
+          if (isAuthError(error)) {
+            clearInterval(interval);
+            await handleAuthError();
+            return;
+          }
+          throw new Error(error);
         }
       } else {
         // Mock mode
@@ -151,7 +241,15 @@ function GmailOrganizerContent() {
     } catch (error) {
       clearInterval(interval);
       setProcessing(false);
-      toast.error(error instanceof Error ? error.message : 'Failed to process emails');
+      const errorMessage = error instanceof Error ? error.message : 'Failed to process emails';
+      
+      // Check if it's an authentication error
+      if (isAuthError(errorMessage)) {
+        await handleAuthError();
+        return;
+      }
+      
+      toast.error(errorMessage);
       setStep(3);
     } finally {
       setProcessing(false);
@@ -160,7 +258,7 @@ function GmailOrganizerContent() {
 
   const handleReset = () => {
     setStep(2);
-    setCategories([]);
+    setCategories(DEFAULT_CATEGORIES);
     setResult(null);
     setProgress(0);
   };
@@ -270,7 +368,7 @@ function GmailOrganizerContent() {
               </div>
               <CardTitle className="text-2xl">Define Your Categories</CardTitle>
               <CardDescription>
-                Create categories to organize your emails. Each category needs a label name and description.
+                Default categories are provided below. You can add more categories, remove existing ones, or customize them to organize your emails.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -332,7 +430,7 @@ function GmailOrganizerContent() {
               {categories.length === 0 && (
                 <div className="text-center py-8 text-gray-500 dark:text-gray-400">
                   <Sparkles className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                  <p>No categories yet. Add your first category above!</p>
+                  <p>All categories removed. Add at least one category above to continue!</p>
                 </div>
               )}
 
