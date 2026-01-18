@@ -1,3 +1,9 @@
+export interface Category {
+  id: string;
+  label: string;
+  description: string;
+}
+
 export interface Rule {
   id: string;
   condition: 'sender' | 'subject' | 'contains';

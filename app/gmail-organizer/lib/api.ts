@@ -98,15 +98,16 @@ export async function runAutoRules(
   accessToken: string,
   query: string,
   rules: Rule[]
-): Promise<BackendResponse<{ processed: number; modified: number }>> {
+): Promise<BackendResponse<AutoRunResult>> {
   // Convert frontend rules to backend format
   const backendRules = rules.map(rule => ({
+    id: rule.id, // Include id so backend can return it in details
     condition: rule.condition === 'contains' ? 'subject' : rule.condition, // Backend only supports 'sender' | 'subject'
     value: rule.value,
     labelId: rule.labelId,
   }));
 
-  return fetchBackend<{ processed: number; modified: number }>('/gmail/run-rules', accessToken, {
+  return fetchBackend<AutoRunResult>('/gmail/run-rules', accessToken, {
     method: 'POST',
     body: JSON.stringify({ query, rules: backendRules }),
   });

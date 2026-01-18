@@ -296,12 +296,12 @@ app.post('/gmail/run-rules', async (req, res) => {
 
         totalMatched += matchingMessages.length;
         ruleResults.push({
-          ruleId: rule.id,
+          ruleId: rule.id || rule.labelId, // Use id if provided, fallback to labelId
           matched: matchingMessages.length,
           applied: matchingMessages.length,
         });
       } catch (err) {
-        console.error(`Error applying rule ${rule.id}:`, err.message);
+        console.error(`Error applying rule ${rule.id || rule.labelId}:`, err.message);
         errors.push(`Rule "${rule.value}": ${err.message}`);
       }
     }
