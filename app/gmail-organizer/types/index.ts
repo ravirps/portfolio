@@ -2,6 +2,7 @@ export interface Category {
   id: string;
   label: string;
   description: string;
+  color: string;
 }
 
 export interface Rule {

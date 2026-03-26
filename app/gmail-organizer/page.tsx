@@ -1,13 +1,17 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { toast } from 'react-toastify';
 import { SessionProvider } from 'next-auth/react';
 import { useGmailAuth, useCategories, useDateRange, useEmailProcessing } from './hooks';
 import { GmailHeader } from './components/GmailHeader';
 import { AuthenticationStep, CategoriesStep, ConfigurationStep, ProcessingStep } from './components/steps';
+import { ProcessingBanner } from './components/ProcessingBanner';
+import { deleteAllLabels } from './lib/api';
 
 function GmailOrganizerContent() {
   const [recategorize, setRecategorize] = useState(false);
+  const [emailCount, setEmailCount] = useState(25);
 
   // Custom hooks
   const auth = useGmailAuth();
@@ -18,12 +22,21 @@ function GmailOrganizerContent() {
     handleAuthError: auth.handleAuthError,
   });
 
+  // Recover active job on mount: if the hook detected a running job, jump to step 4
+  useEffect(() => {
+    if (processing.activeJobId && processing.processing) {
+      auth.setStep(4);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [processing.activeJobId]);
+
   const handleProcess = async () => {
     auth.setStep(4);
     await processing.processEmails(
       auth.session?.accessToken,
       dateRange,
       categories.categories,
+      emailCount,
       () => {} // Success callback - step is already set to 4
     );
   };
@@ -32,6 +45,21 @@ function GmailOrganizerContent() {
     auth.setStep(2);
     categories.resetCategories();
     processing.resetProcessing();
+  };
+
+  const handleDeleteAllLabels = async () => {
+    const token = auth.session?.accessToken;
+    if (!token) {
+      toast.error('Not authenticated. Please sign in again.');
+      return;
+    }
+
+    const res = await deleteAllLabels(token);
+    if (res.success) {
+      toast.success(`Deleted ${res.data?.deleted || 0} label(s) from Gmail`);
+    } else {
+      toast.error(res.error || 'Failed to delete labels');
+    }
   };
 
   return (
@@ -45,7 +73,9 @@ function GmailOrganizerContent() {
       {/* Main Content */}
       <div className="container mx-auto px-4 py-12 max-w-4xl">
         {/* Step 1: Authentication */}
-        {auth.step === 1 && <AuthenticationStep />}
+        {auth.step === 1 && (
+          <AuthenticationStep sessionStatus={auth.status} step={auth.step} />
+        )}
 
         {/* Step 2: Define Categories */}
         {auth.step === 2 && (
@@ -55,6 +85,8 @@ function GmailOrganizerContent() {
             onNewCategoryChange={categories.setNewCategory}
             onAddCategory={categories.handleAddCategory}
             onRemoveCategory={categories.handleRemoveCategory}
+            onClearAll={categories.handleClearAll}
+            onDeleteAllLabels={handleDeleteAllLabels}
             onContinue={() => auth.setStep(3)}
           />
         )}
@@ -66,6 +98,8 @@ function GmailOrganizerContent() {
             onDateRangeChange={setDateRange}
             recategorize={recategorize}
             onRecategorizeChange={setRecategorize}
+            emailCount={emailCount}
+            onEmailCountChange={setEmailCount}
             categoriesCount={categories.categories.length}
             onBack={() => auth.setStep(2)}
             onProcess={handleProcess}
@@ -78,11 +112,23 @@ function GmailOrganizerContent() {
           <ProcessingStep
             processing={processing.processing}
             progress={processing.progress}
+            phase={processing.phase}
+            phaseDetail={processing.phaseDetail}
             result={processing.result}
             onReset={handleReset}
           />
         )}
       </div>
+
+      {/* Non-blocking floating banner when processing in background */}
+      {processing.processing && auth.step !== 4 && (
+        <ProcessingBanner
+          progress={processing.progress}
+          phase={processing.phase}
+          phaseDetail={processing.phaseDetail}
+          onClick={() => auth.setStep(4)}
+        />
+      )}
 
       {/* Footer */}
       <div className="text-center py-8 text-sm text-gray-500 dark:text-gray-400">

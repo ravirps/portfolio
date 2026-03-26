@@ -6,13 +6,17 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Sparkles } from 'lucide-react';
+import { Calendar, Sparkles, Mail } from 'lucide-react';
+
+const EMAIL_COUNT_OPTIONS = [10, 25, 50, 100, 200, 500] as const;
 
 interface ConfigurationStepProps {
   dateRange: { from: string; to: string };
   onDateRangeChange: (range: { from: string; to: string }) => void;
   recategorize: boolean;
   onRecategorizeChange: (value: boolean) => void;
+  emailCount: number;
+  onEmailCountChange: (count: number) => void;
   categoriesCount: number;
   onBack: () => void;
   onProcess: () => void;
@@ -24,6 +28,8 @@ export function ConfigurationStep({
   onDateRangeChange,
   recategorize,
   onRecategorizeChange,
+  emailCount,
+  onEmailCountChange,
   categoriesCount,
   onBack,
   onProcess,
@@ -69,6 +75,33 @@ export function ConfigurationStep({
           </div>
         </div>
 
+        {/* Email Count */}
+        <div className="space-y-4">
+          <Label className="text-base flex items-center gap-2">
+            <Mail className="w-4 h-4" />
+            Number of Latest Emails
+          </Label>
+          <div className="flex flex-wrap gap-2">
+            {EMAIL_COUNT_OPTIONS.map((count) => (
+              <button
+                key={count}
+                type="button"
+                onClick={() => onEmailCountChange(count)}
+                className={`px-4 py-2 rounded-lg border text-sm font-medium transition-colors ${
+                  emailCount === count
+                    ? 'bg-blue-600 text-white border-blue-600'
+                    : 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800'
+                }`}
+              >
+                {count}
+              </button>
+            ))}
+          </div>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Choose how many of the latest emails to categorize
+          </p>
+        </div>
+
         {/* Recategorize Option */}
         <div className="flex items-start space-x-3 p-4 bg-amber-50 dark:bg-amber-950 rounded-lg border border-amber-200 dark:border-amber-800">
           <Checkbox
@@ -91,6 +124,7 @@ export function ConfigurationStep({
           <div className="font-semibold text-blue-900 dark:text-blue-100">Processing Summary:</div>
           <div className="text-sm text-blue-800 dark:text-blue-200 space-y-1">
             <div>• {categoriesCount || 0} categories defined</div>
+            <div>• Up to {emailCount} latest emails</div>
             <div>• Date range: {dateRange.from} to {dateRange.to}</div>
             <div>• {recategorize ? 'Will re-categorize labeled emails' : 'Only unlabeled emails'}</div>
           </div>

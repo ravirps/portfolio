@@ -5,19 +5,36 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
-import { CheckCircle2, Mail } from 'lucide-react';
-import { ProcessResult } from '../../hooks/useEmailProcessing';
+import { CheckCircle2, Mail, Loader2 } from 'lucide-react';
+import { ProcessResult, ProcessingPhase } from '../../hooks/useEmailProcessing';
+import { getColorScheme } from '../../constants';
 
 interface ProcessingStepProps {
   processing: boolean;
   progress: number;
+  phase: ProcessingPhase;
+  phaseDetail: { processed: number; total: number };
   result: ProcessResult | null;
   onReset: () => void;
+}
+
+function getPhaseText(phase: ProcessingPhase, detail: { processed: number; total: number }): string {
+  switch (phase) {
+    case 'queued': return 'Starting up...';
+    case 'fetching': return detail.total > 0 ? `Fetching ${detail.total} emails...` : 'Fetching emails...';
+    case 'categorizing': return detail.total > 0 ? `Categorizing emails (${detail.processed}/${detail.total})...` : 'Categorizing emails...';
+    case 'applying': return 'Applying labels...';
+    case 'completed': return 'Done!';
+    case 'failed': return 'Processing failed';
+    default: return 'Processing...';
+  }
 }
 
 export function ProcessingStep({
   processing,
   progress,
+  phase,
+  phaseDetail,
   result,
   onReset,
 }: ProcessingStepProps) {
@@ -38,7 +55,10 @@ export function ProcessingStep({
         {processing && (
           <div className="space-y-3">
             <div className="flex items-center justify-between text-sm">
-              <span>Analyzing and categorizing emails...</span>
+              <span className="flex items-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                {getPhaseText(phase, phaseDetail)}
+              </span>
               <span>{isNaN(progress) ? '0' : progress}%</span>
             </div>
             <Progress value={isNaN(progress) ? 0 : progress} />
@@ -63,30 +83,33 @@ export function ProcessingStep({
             {/* Category Breakdown */}
             <div className="space-y-3">
               <Label className="text-base font-semibold">Category Breakdown:</Label>
-              {result.categories.map((cat, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center justify-between p-4 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950 dark:to-purple-950 rounded-lg border border-gray-200 dark:border-gray-800"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold">
-                      {cat.count || 0}
-                    </div>
-                    <div>
-                      <div className="font-semibold text-gray-900 dark:text-white">{cat.label}</div>
-                      <div className="text-sm text-gray-500 dark:text-gray-400">
-                        {cat.count || 0} email{cat.count !== 1 ? 's' : ''} categorized
+              {result.categories.map((cat, idx) => {
+                const scheme = getColorScheme(cat.color);
+                return (
+                  <div
+                    key={idx}
+                    className={`flex items-center justify-between p-4 rounded-lg border ${scheme.cardBg} ${scheme.cardBorder}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`w-10 h-10 ${scheme.iconBg} rounded-lg flex items-center justify-center text-white font-bold`}>
+                        {cat.count || 0}
+                      </div>
+                      <div>
+                        <div className={`font-semibold ${scheme.tagText}`}>{cat.label}</div>
+                        <div className="text-sm text-gray-500 dark:text-gray-400">
+                          {cat.count || 0} email{cat.count !== 1 ? 's' : ''} categorized
+                        </div>
                       </div>
                     </div>
+                    <Badge className={`${scheme.badge} text-white`}>
+                      {result.totalProcessed > 0 
+                        ? ((cat.count / result.totalProcessed) * 100).toFixed(0)
+                        : '0'
+                      }%
+                    </Badge>
                   </div>
-                  <Badge className="bg-green-500 text-white">
-                    {result.totalProcessed > 0 
-                      ? ((cat.count / result.totalProcessed) * 100).toFixed(0)
-                      : '0'
-                    }%
-                  </Badge>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* Action Buttons */}
@@ -106,11 +129,10 @@ export function ProcessingStep({
                 View in Gmail
               </Button>
             </div>
+
           </div>
         )}
       </CardContent>
     </Card>
   );
 }
-
-

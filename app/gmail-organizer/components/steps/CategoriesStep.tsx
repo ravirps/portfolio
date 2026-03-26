@@ -1,12 +1,18 @@
 "use client";
 
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Trash2, Sparkles, ArrowRight } from 'lucide-react';
+import {
+  Dialog, DialogTrigger, DialogContent, DialogHeader,
+  DialogTitle, DialogDescription, DialogFooter, DialogClose,
+} from '@/components/ui/dialog';
+import { Plus, Trash2, Sparkles, ArrowRight, XCircle, Loader2 } from 'lucide-react';
 import { Category } from '../../types';
+import { getColorScheme } from '../../constants';
 
 interface CategoriesStepProps {
   categories: Category[];
@@ -14,6 +20,8 @@ interface CategoriesStepProps {
   onNewCategoryChange: (category: { label: string; description: string }) => void;
   onAddCategory: () => void;
   onRemoveCategory: (id: string) => void;
+  onClearAll: () => void;
+  onDeleteAllLabels?: () => Promise<void>;
   onContinue: () => void;
 }
 
@@ -23,8 +31,11 @@ export function CategoriesStep({
   onNewCategoryChange,
   onAddCategory,
   onRemoveCategory,
+  onClearAll,
+  onDeleteAllLabels,
   onContinue,
 }: CategoriesStepProps) {
+  const [deletingAll, setDeletingAll] = useState(false);
   return (
     <Card className="border-2 shadow-xl">
       <CardHeader>
@@ -70,25 +81,59 @@ export function CategoriesStep({
         {/* Categories List */}
         {categories.length > 0 && (
           <div className="space-y-2">
-            <Label className="text-base">Your Categories ({categories.length})</Label>
-            {categories.map(cat => (
-              <div
-                key={cat.id}
-                className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800"
-              >
-                <div className="flex-1">
-                  <div className="font-semibold text-gray-900 dark:text-white">{cat.label}</div>
-                  <div className="text-sm text-gray-500 dark:text-gray-400">{cat.description}</div>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onRemoveCategory(cat.id)}
+            <div className="flex items-center justify-between">
+              <Label className="text-base">Your Categories ({categories.length})</Label>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30">
+                    <XCircle className="w-4 h-4 mr-1.5" />
+                    Clear All
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Clear all categories?</DialogTitle>
+                    <DialogDescription>
+                      This will remove all {categories.length} categories from the list. You can re-add them or restore defaults later.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <DialogFooter>
+                    <DialogClose asChild>
+                      <Button variant="outline">Cancel</Button>
+                    </DialogClose>
+                    <DialogClose asChild>
+                      <Button variant="destructive" onClick={onClearAll}>
+                        Clear All
+                      </Button>
+                    </DialogClose>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </div>
+            {categories.map(cat => {
+              const scheme = getColorScheme(cat.color);
+              return (
+                <div
+                  key={cat.id}
+                  className={`flex items-center justify-between p-4 rounded-lg border ${scheme.cardBg} ${scheme.cardBorder}`}
                 >
-                  <Trash2 className="w-4 h-4 text-red-500" />
-                </Button>
-              </div>
-            ))}
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${scheme.dot}`} />
+                    <div className="min-w-0">
+                      <div className={`font-semibold ${scheme.tagText}`}>{cat.label}</div>
+                      <div className="text-sm text-gray-500 dark:text-gray-400 truncate">{cat.description}</div>
+                    </div>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onRemoveCategory(cat.id)}
+                  >
+                    <Trash2 className="w-4 h-4 text-red-500" />
+                  </Button>
+                </div>
+              );
+            })}
           </div>
         )}
 
@@ -108,6 +153,55 @@ export function CategoriesStep({
           Continue to Date Selection
           <ArrowRight className="w-4 h-4 ml-2" />
         </Button>
+
+        {/* Delete All Labels from Gmail */}
+        {onDeleteAllLabels && (
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button
+                variant="outline"
+                className="w-full text-red-500 border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-950/30 hover:text-red-600"
+                disabled={deletingAll}
+              >
+                {deletingAll
+                  ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Deleting labels...</>
+                  : <><Trash2 className="w-4 h-4 mr-2" />Delete All Labels from Gmail</>
+                }
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Delete all labels from Gmail?</DialogTitle>
+                <DialogDescription>
+                  This will permanently delete <strong>every user-created label</strong> from your Gmail account. System labels (Inbox, Sent, Drafts, etc.) will not be affected.
+                  <span className="block mt-2">
+                    Emails won&apos;t be deleted, but they will lose all custom labels.
+                  </span>
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button variant="outline">Cancel</Button>
+                </DialogClose>
+                <DialogClose asChild>
+                  <Button
+                    variant="destructive"
+                    onClick={async () => {
+                      setDeletingAll(true);
+                      try {
+                        await onDeleteAllLabels();
+                      } finally {
+                        setDeletingAll(false);
+                      }
+                    }}
+                  >
+                    Delete All Labels
+                  </Button>
+                </DialogClose>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        )}
       </CardContent>
     </Card>
   );
