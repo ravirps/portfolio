@@ -8,7 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, Sparkles, Mail } from 'lucide-react';
 
-const EMAIL_COUNT_OPTIONS = [10, 25, 50, 100, 200, 500] as const;
+const EMAIL_COUNT_OPTIONS = [5, 10, 25, 50, 100, 200, 500] as const;
 
 interface ConfigurationStepProps {
   dateRange: { from: string; to: string };

@@ -11,7 +11,7 @@ import { deleteAllLabels } from './lib/api';
 
 function GmailOrganizerContent() {
   const [recategorize, setRecategorize] = useState(false);
-  const [emailCount, setEmailCount] = useState(25);
+  const [emailCount, setEmailCount] = useState(5);
 
   // Custom hooks
   const auth = useGmailAuth();
