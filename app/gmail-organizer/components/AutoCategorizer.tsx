@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Rule, AutoRunResult } from '../types';
-import { runAutoRules } from '../lib/api';
+import { runAutoRules, getJobStatus, connectJobStream } from '../lib/api';
 import { loadRules } from '../lib/storage';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,6 +18,43 @@ interface AutoCategorizerProps {
   useMockData: boolean;
 }
 
+function mapJobToAutoRunResult(job: {
+  status?: string;
+  error?: string;
+  result?: {
+    totalProcessed?: number;
+    totalMatched?: number;
+    details?: { ruleId: string; matched?: number; applied?: number }[];
+    errors?: string[];
+  };
+}): AutoRunResult {
+  if (job.status === 'failed') {
+    return {
+      success: false,
+      totalProcessed: 0,
+      totalMatched: 0,
+      errors: [job.error || 'Job failed'],
+    };
+  }
+  const r = job.result || {};
+  const details = (r.details || []).map((d) => ({
+    ruleId: d.ruleId,
+    matched: d.matched ?? 0,
+    applied: d.applied ?? 0,
+  }));
+  const totalMatched =
+    typeof r.totalMatched === 'number'
+      ? r.totalMatched
+      : details.reduce((s, d) => s + d.applied, 0);
+  return {
+    success: true,
+    totalProcessed: r.totalProcessed ?? 0,
+    totalMatched,
+    details,
+    errors: r.errors,
+  };
+}
+
 export default function AutoCategorizer({ accessToken, useMockData }: AutoCategorizerProps) {
   const [query, setQuery] = useState('in:inbox');
   const [rules, setRules] = useState<Rule[]>([]);
@@ -25,9 +62,114 @@ export default function AutoCategorizer({ accessToken, useMockData }: AutoCatego
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState<AutoRunResult | null>(null);
 
+  const eventSourceRef = useRef<EventSource | null>(null);
+  const progressIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const closeSSE = useCallback(() => {
+    if (eventSourceRef.current) {
+      eventSourceRef.current.close();
+      eventSourceRef.current = null;
+    }
+  }, []);
+
+  const clearProgressInterval = useCallback(() => {
+    if (progressIntervalRef.current) {
+      clearInterval(progressIntervalRef.current);
+      progressIntervalRef.current = null;
+    }
+  }, []);
+
   useEffect(() => {
     setRules(loadRules());
   }, []);
+
+  useEffect(() => () => {
+    closeSSE();
+    clearProgressInterval();
+  }, [closeSSE, clearProgressInterval]);
+
+  type JobPayload = Parameters<typeof mapJobToAutoRunResult>[0] & {
+    progress?: { phase?: string; processed?: number; total?: number };
+    status?: string;
+  };
+
+  const subscribeToJobRef = useRef<(jobId: string) => void>(() => {});
+
+  const handleJobUpdate = useCallback(
+    (job: JobPayload) => {
+      const p = job.progress || {};
+      if (job.status !== 'completed' && job.status !== 'failed') {
+        if (p.total && p.total > 0) {
+          setProgress(Math.round(10 + ((p.processed || 0) / p.total) * 80));
+        } else {
+          setProgress((prev) => Math.min(prev + 5, 89));
+        }
+      }
+
+      if (job.status === 'completed') {
+        clearProgressInterval();
+        setProgress(100);
+        setRunning(false);
+        closeSSE();
+        const mapped = mapJobToAutoRunResult(job);
+        setResult(mapped);
+        toast.success(
+          `Processed ${mapped.totalProcessed} emails, applied ${mapped.totalMatched} labels`
+        );
+      } else if (job.status === 'failed') {
+        clearProgressInterval();
+        setRunning(false);
+        closeSSE();
+        const mapped = mapJobToAutoRunResult(job);
+        setResult(mapped);
+        toast.error(job.error || 'Auto-categorization failed');
+      }
+    },
+    [clearProgressInterval, closeSSE]
+  );
+
+  const pollJobOnce = useCallback(
+    async (jobId: string) => {
+      const res = await getJobStatus(jobId);
+      if (!res.success || !res.data) {
+        clearProgressInterval();
+        setRunning(false);
+        toast.error(res.error || 'Could not get job status');
+        return;
+      }
+      const job = res.data as JobPayload;
+      handleJobUpdate(job);
+      if (job.status === 'processing' || job.status === 'queued') {
+        subscribeToJobRef.current(jobId);
+      }
+    },
+    [clearProgressInterval, handleJobUpdate]
+  );
+
+  const subscribeToJob = useCallback(
+    (jobId: string) => {
+      closeSSE();
+      const es = connectJobStream(jobId);
+      eventSourceRef.current = es;
+
+      es.onmessage = (event) => {
+        try {
+          const job = JSON.parse(event.data) as JobPayload;
+          handleJobUpdate(job);
+        } catch {
+          /* ignore */
+        }
+      };
+
+      es.onerror = () => {
+        closeSSE();
+        void pollJobOnce(jobId);
+      };
+    },
+    [closeSSE, handleJobUpdate, pollJobOnce]
+  );
+
+  subscribeToJobRef.current = subscribeToJob;
 
   const handleRunRules = async () => {
     if (rules.length === 0) {
@@ -75,23 +217,22 @@ export default function AutoCategorizer({ accessToken, useMockData }: AutoCatego
     setRunning(true);
     setProgress(10);
     setResult(null);
-
-    const progressInterval = setInterval(() => {
-      setProgress(prev => Math.min(prev + 15, 90));
+    clearProgressInterval();
+    progressIntervalRef.current = setInterval(() => {
+      setProgress((prev) => Math.min(prev + 15, 90));
     }, 500);
 
     const apiResult = await runAutoRules(accessToken, query, rules);
-    
-    clearInterval(progressInterval);
-    setProgress(100);
-    setRunning(false);
 
-    if (apiResult.success && apiResult.data) {
-      setResult(apiResult.data);
-      toast.success(`Processed ${apiResult.data.totalProcessed} emails, applied ${apiResult.data.totalMatched} labels`);
-    } else {
+    if (!apiResult.success || !apiResult.data?.jobId) {
+      clearProgressInterval();
+      setProgress(0);
+      setRunning(false);
       toast.error(apiResult.error || 'Failed to run auto-categorization');
+      return;
     }
+
+    subscribeToJob(apiResult.data.jobId);
   };
 
   return (

@@ -83,9 +83,9 @@ export function useEmailProcessing({ isAuthError, handleAuthError }: UseEmailPro
       setProcessing(false);
       closeSSE();
 
-      const details = job.result?.details || [];
-      const categoryCountMap = new Map(
-        details.map((d: any) => [d.ruleId, d.applied])
+      const details = (job.result?.details || []) as { ruleId: string; applied?: number }[];
+      const categoryCountMap = new Map<string, number>(
+        details.map((d) => [d.ruleId, d.applied ?? 0])
       );
 
       setResult({
@@ -94,7 +94,7 @@ export function useEmailProcessing({ isAuthError, handleAuthError }: UseEmailPro
         categories: storedCategories.map(cat => ({
           label: cat.label,
           color: cat.color,
-          count: categoryCountMap.get(cat.id) || 0,
+          count: categoryCountMap.get(cat.id) ?? 0,
         })),
       });
       clearJob();
