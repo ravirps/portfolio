@@ -3,18 +3,17 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
+import ThemeToggle from "./theme-toggle";
 
 function Navbar() {
   const [isProjectsOpen, setIsProjectsOpen] = useState(false);
 
   return (
     <nav className="bg-transparent">
-      <div className="flex items-center justify-between py-5">
-        <div className="flex flex-shrink-0 items-center">
-          <Link
-            href="/"
-            className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-[#16f2b3] shadow-lg">
+      <div className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="flex min-w-0 flex-shrink-0 items-center">
+          <Link href="/" className="flex items-center gap-2 sm:gap-3">
+            <div className="h-10 w-10 overflow-hidden rounded-full border-2 border-primary shadow-lg shadow-primary/20">
               <Image
                 src="/image/biodata/boat-photo.jpg"
                 alt="Ravi Pratap Singh"
@@ -24,64 +23,111 @@ function Navbar() {
                 priority
               />
             </div>
-            <span className="text-[#16f2b3] text-xl font-bold">RAVI PRATAP SINGH</span>
+            <span className="truncate text-lg font-bold text-primary sm:text-xl">
+              RAVI PRATAP SINGH
+            </span>
           </Link>
         </div>
 
-        <ul className="mt-4 flex h-screen max-h-0 w-full flex-col items-start text-sm opacity-0 md:mt-0 md:h-auto md:max-h-screen md:w-auto md:flex-row md:space-x-1 md:border-0 md:opacity-100" id="navbar-default">
-          <li>
-            <Link className="block px-4 py-2 no-underline outline-none hover:no-underline" href="/#about">
-              <div className="text-sm text-white transition-colors duration-300 hover:text-pink-600">ABOUT</div>
-            </Link>
-          </li>
-          <li>
-            <Link className="block px-4 py-2 no-underline outline-none hover:no-underline" href="/#experience"><div className="text-sm text-white transition-colors duration-300 hover:text-pink-600">EXPERIENCE</div></Link>
-          </li>
-          <li>
-            <Link className="block px-4 py-2 no-underline outline-none hover:no-underline" href="/#skills"><div className="text-sm text-white transition-colors duration-300 hover:text-pink-600">SKILLS</div></Link>
-          </li>
-          <li>
-            <Link className="block px-4 py-2 no-underline outline-none hover:no-underline" href="/#education"><div className="text-sm text-white transition-colors duration-300 hover:text-pink-600">EDUCATION</div></Link>
-          </li>
-          <li 
-            className="relative group"
-            onMouseEnter={() => setIsProjectsOpen(true)}
-            onMouseLeave={() => setIsProjectsOpen(false)}
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end md:gap-1">
+          <ul
+            className="flex flex-row flex-wrap items-center gap-x-0 gap-y-1 text-xs sm:text-sm"
+            id="navbar-default"
           >
-            <Link 
-              href="/#projects" 
-              className="block px-4 py-2 no-underline outline-none hover:no-underline"
+            <li>
+              <Link
+                className="block px-2 py-2 no-underline outline-none hover:no-underline sm:px-4"
+                href="/#about"
+              >
+                <div className="text-foreground transition-colors duration-300 hover:text-primary">
+                  ABOUT
+                </div>
+              </Link>
+            </li>
+            <li>
+              <Link
+                className="block px-2 py-2 no-underline outline-none hover:no-underline sm:px-4"
+                href="/#experience"
+              >
+                <div className="text-foreground transition-colors duration-300 hover:text-primary">
+                  EXPERIENCE
+                </div>
+              </Link>
+            </li>
+            <li>
+              <Link
+                className="block px-2 py-2 no-underline outline-none hover:no-underline sm:px-4"
+                href="/#skills"
+              >
+                <div className="text-foreground transition-colors duration-300 hover:text-primary">
+                  SKILLS
+                </div>
+              </Link>
+            </li>
+            <li>
+              <Link
+                className="block px-2 py-2 no-underline outline-none hover:no-underline sm:px-4"
+                href="/#education"
+              >
+                <div className="text-foreground transition-colors duration-300 hover:text-primary">
+                  EDUCATION
+                </div>
+              </Link>
+            </li>
+            <li
+              className="group relative"
+              onMouseEnter={() => setIsProjectsOpen(true)}
+              onMouseLeave={() => setIsProjectsOpen(false)}
             >
-              <div className="text-sm text-white transition-colors duration-300 hover:text-pink-600">
-                PROJECTS ▾
-              </div>
-            </Link>
-            {isProjectsOpen && (
-              <div className="absolute top-full left-0 mt-0 bg-[#0d1224] border border-[#353951] rounded-md shadow-lg min-w-[240px] z-50">
-                <div className="px-4 py-2 text-xs text-gray-400 border-b border-[#353951]">Live Apps</div>
-                <Link 
-                  href="/gmail-organizer" 
-                  className="block px-4 py-3 text-sm text-white hover:bg-[#1a1f35] hover:text-[#16f2b3] transition-colors duration-300 no-underline"
-                  onClick={() => setIsProjectsOpen(false)}
-                >
-                  <div className="font-medium">AI Powered Gmail Organiser</div>
-                  <div className="text-xs text-gray-400 mt-1">Organize emails with AI</div>
-                </Link>
-                <Link 
-                  href="/kanban" 
-                  className="block px-4 py-3 text-sm text-white hover:bg-[#1a1f35] hover:text-[#16f2b3] transition-colors duration-300 no-underline border-t border-[#353951]"
-                  onClick={() => setIsProjectsOpen(false)}
-                >
-                  <div className="font-medium">Kanban Board</div>
-                  <div className="text-xs text-gray-400 mt-1">Task management system</div>
-                </Link>
-              </div>
-            )}
-          </li>
-          <li>
-            <Link className="block px-4 py-2 no-underline outline-none hover:no-underline" href="/resume"><div className="text-sm text-white transition-colors duration-300 hover:text-pink-600">RESUME</div></Link>
-          </li>
-        </ul>
+              <Link
+                href="/#projects"
+                className="block px-2 py-2 no-underline outline-none hover:no-underline sm:px-4"
+              >
+                <div className="text-foreground transition-colors duration-300 hover:text-primary">
+                  PROJECTS ▾
+                </div>
+              </Link>
+              {isProjectsOpen && (
+                <div className="absolute left-0 top-full z-50 mt-0 min-w-[240px] rounded-md border border-border bg-popover shadow-lg">
+                  <div className="border-b border-border px-4 py-2 text-xs text-muted-foreground">
+                    Live Apps
+                  </div>
+                  <Link
+                    href="/gmail-organizer"
+                    className="block px-4 py-3 text-sm text-popover-foreground no-underline transition-colors duration-300 hover:bg-accent hover:text-accent-foreground"
+                    onClick={() => setIsProjectsOpen(false)}
+                  >
+                    <div className="font-medium">AI Powered Gmail Organiser</div>
+                    <div className="mt-1 text-xs text-muted-foreground">
+                      Organize emails with AI
+                    </div>
+                  </Link>
+                  <Link
+                    href="/kanban"
+                    className="block border-t border-border px-4 py-3 text-sm text-popover-foreground no-underline transition-colors duration-300 hover:bg-accent hover:text-accent-foreground"
+                    onClick={() => setIsProjectsOpen(false)}
+                  >
+                    <div className="font-medium">Kanban Board</div>
+                    <div className="mt-1 text-xs text-muted-foreground">
+                      Task management system
+                    </div>
+                  </Link>
+                </div>
+              )}
+            </li>
+            <li>
+              <Link
+                className="block px-2 py-2 no-underline outline-none hover:no-underline sm:px-4"
+                href="/resume"
+              >
+                <div className="text-foreground transition-colors duration-300 hover:text-primary">
+                  RESUME
+                </div>
+              </Link>
+            </li>
+          </ul>
+          <ThemeToggle />
+        </div>
       </div>
     </nav>
   );

@@ -47,7 +47,12 @@ function ContactForm() {
         message: "",
       });
     } catch (error) {
-      toast.error(error?.response?.data?.message);
+      const raw = error?.response?.data?.message ?? error?.message;
+      const message =
+        typeof raw === "string" && raw.length > 0
+          ? raw
+          : "Failed to send message. Please try again.";
+      toast.error(message);
     } finally {
       setIsLoading(false);
     };
@@ -55,14 +60,14 @@ function ContactForm() {
 
   return (
     <div>
-      <p className="font-medium mb-5 text-[#16f2b3] text-xl uppercase">Contact with me</p>
-      <div className="max-w-3xl text-white rounded-lg border border-[#464c6a] p-3 lg:p-5">
-        <p className="text-sm text-[#d3d8e8]">{"If you have any questions or concerns, please don't hesitate to contact me. I am open to any work opportunities that align with my skills and interests."}</p>
+      <p className="mb-5 text-xl font-medium uppercase text-primary">Contact with me</p>
+      <div className="max-w-3xl rounded-lg border border-border bg-card/50 p-3 text-card-foreground backdrop-blur-sm lg:p-5">
+        <p className="text-sm text-muted-foreground">{"If you have any questions or concerns, please don't hesitate to contact me. I am open to any work opportunities that align with my skills and interests."}</p>
         <div className="mt-6 flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <label className="text-base">Your Name: </label>
+            <label className="text-base text-foreground">Your Name: </label>
             <input
-              className="bg-[#10172d] w-full border rounded-md border-[#353a52] focus:border-[#16f2b3] ring-0 outline-0 transition-all duration-300 px-3 py-2"
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-foreground ring-0 outline-none transition-all duration-300 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring"
               type="text"
               maxLength="100"
               required={true}
@@ -73,9 +78,9 @@ function ContactForm() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <label className="text-base">Your Email: </label>
+            <label className="text-base text-foreground">Your Email: </label>
             <input
-              className="bg-[#10172d] w-full border rounded-md border-[#353a52] focus:border-[#16f2b3] ring-0 outline-0 transition-all duration-300 px-3 py-2"
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-foreground ring-0 outline-none transition-all duration-300 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring"
               type="email"
               maxLength="100"
               required={true}
@@ -90,9 +95,9 @@ function ContactForm() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <label className="text-base">Your Message: </label>
+            <label className="text-base text-foreground">Your Message: </label>
             <textarea
-              className="bg-[#10172d] w-full border rounded-md border-[#353a52] focus:border-[#16f2b3] ring-0 outline-0 transition-all duration-300 px-3 py-2"
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-foreground ring-0 outline-none transition-all duration-300 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring"
               maxLength="500"
               name="message"
               required={true}
@@ -107,7 +112,8 @@ function ContactForm() {
               All fiels are required!
             </p>}
             <button
-              className="flex items-center gap-1 hover:gap-3 rounded-full bg-gradient-to-r from-pink-500 to-violet-600 px-5 md:px-12 py-2.5 md:py-3 text-center text-xs md:text-sm font-medium uppercase tracking-wider text-white no-underline transition-all duration-200 ease-out hover:text-white hover:no-underline md:font-semibold"
+              type="button"
+              className="flex items-center gap-1 rounded-full bg-gradient-to-r from-primary to-emerald-600 px-5 py-2.5 text-center text-xs font-medium uppercase tracking-wider text-primary-foreground no-underline transition-all duration-200 ease-out hover:gap-3 hover:from-emerald-600 hover:to-primary hover:no-underline md:px-12 md:py-3 md:text-sm md:font-semibold"
               role="button"
               onClick={handleSendMail}
               disabled={isLoading}

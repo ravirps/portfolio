@@ -30,7 +30,7 @@ export default function Resume() {
       <div className="flex justify-center mb-8 print:hidden">
         <button 
           onClick={handleDownload}
-          className="flex items-center gap-2 bg-gradient-to-r from-[#16f2b3] to-pink-500 text-white px-8 py-3 rounded-lg font-semibold hover:scale-105 transition-transform shadow-lg hover:shadow-[#16f2b3]/50"
+          className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-primary to-emerald-600 px-8 py-3 font-semibold text-primary-foreground shadow-lg transition-transform hover:scale-105 hover:shadow-lg hover:shadow-primary/25"
         >
           <FiDownload />
           Download/Print Resume

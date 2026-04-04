@@ -70,7 +70,7 @@ const GlowCard = ({ children , identifier}) => {
 
   return (
     <div className={`glow-container-${identifier} glow-container`}>
-      <article className={`glow-card glow-card-${identifier} h-fit cursor-pointer border border-[#2a2e5a] transition-all duration-300 relative bg-[#101123] text-gray-200 rounded-xl hover:border-transparent w-full`}>
+      <article className={`glow-card glow-card-${identifier} relative h-fit w-full cursor-pointer rounded-xl border border-border bg-card text-card-foreground transition-all duration-300 hover:border-transparent`}>
         <div className="glows"></div>
         {children}
       </article>

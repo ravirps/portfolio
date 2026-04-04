@@ -177,8 +177,8 @@ export default function BackgroundMusic({ externalControl }) {
             console.log("Audio data loaded");
             setIsLoading(false);
           }}
-          onError={(e) => {
-            console.error("Audio error:", e);
+          onError={() => {
+            console.error("Audio error: failed to load /audio/perfect-instrumental.mp3");
             setIsLoading(false);
             setHasError(true);
             console.log("Audio file not found. Please add perfect-instrumental.mp3 to public/audio/");

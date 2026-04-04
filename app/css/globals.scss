@@ -2,41 +2,71 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Zinc base + Emerald accent — light */
 :root {
-  --foreground-rgb: rgb(211, 216, 232);
-  
-  /* shadcn/ui variables */
-  --background: 222.2 84% 4.9%;
-  --foreground: 210 40% 98%;
-  --card: 222.2 84% 4.9%;
-  --card-foreground: 210 40% 98%;
-  --popover: 222.2 84% 4.9%;
-  --popover-foreground: 210 40% 98%;
-  --primary: 217.2 91.2% 59.8%;
-  --primary-foreground: 222.2 47.4% 11.2%;
-  --secondary: 217.2 32.6% 17.5%;
-  --secondary-foreground: 210 40% 98%;
-  --muted: 217.2 32.6% 17.5%;
-  --muted-foreground: 215 20.2% 65.1%;
-  --accent: 217.2 32.6% 17.5%;
-  --accent-foreground: 210 40% 98%;
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 210 40% 98%;
-  --border: 217.2 32.6% 17.5%;
-  --input: 217.2 32.6% 17.5%;
-  --ring: 224.3 76.3% 48%;
+  --background: 0 0% 98%;
+  --foreground: 240 10% 4%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 10% 4%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 10% 4%;
+  --primary: 142 76% 36%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 240 5% 96%;
+  --secondary-foreground: 240 6% 10%;
+  --muted: 240 5% 96%;
+  --muted-foreground: 240 4% 46%;
+  --accent: 240 5% 96%;
+  --accent-foreground: 240 6% 10%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 240 6% 90%;
+  --input: 240 6% 90%;
+  --ring: 142 76% 36%;
   --radius: 0.5rem;
+
+  /* Glow card conic stops (hsl without wrapper for use in hsl() / color-mix) */
+  --glow-conic-a: 142 76% 42%;
+  --glow-conic-b: 160 60% 38%;
+  --glow-conic-c: 200 70% 42%;
+  --glow-conic-d: 142 60% 48%;
+  --glow-mid: 0 0% 98%;
+  --glow-card-tint: 240 5% 45%;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
+.dark {
+  --background: 240 10% 4%;
+  --foreground: 0 0% 98%;
+  --card: 240 6% 10%;
+  --card-foreground: 0 0% 98%;
+  --popover: 240 6% 10%;
+  --popover-foreground: 0 0% 98%;
+  --primary: 142 71% 45%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 240 4% 16%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 240 4% 16%;
+  --muted-foreground: 240 5% 65%;
+  --accent: 240 4% 16%;
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 63% 42%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 240 4% 16%;
+  --input: 240 4% 16%;
+  --ring: 142 71% 45%;
+
+  --glow-conic-a: 142 71% 48%;
+  --glow-conic-b: 160 55% 42%;
+  --glow-conic-c: 215 70% 52%;
+  --glow-conic-d: 142 65% 52%;
+  --glow-mid: 0 0% 98%;
+  --glow-card-tint: 240 5% 35%;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground antialiased;
   }
-}
-
-body {
-  color: rgb(var(--foreground-rgb));
-  background-color: #0d1224;
 }
 
 #sticky-card-1 {
@@ -56,8 +86,38 @@ body {
 }
 
 .sticky-card {
-  // padding-top: calc(var(--index) * 2.5rem);
   top: calc(var(--index) * 4rem);
+}
+
+/* Section titles: line + pill + line */
+@layer components {
+  .section-heading-row {
+    @apply flex items-center gap-5 pb-6;
+  }
+
+  .section-heading-line {
+    @apply h-0.5 w-24 shrink-0 bg-border;
+  }
+
+  .section-heading-pill {
+    @apply w-fit whitespace-nowrap rounded-md bg-secondary px-5 py-2 text-xl text-secondary-foreground;
+  }
+
+  .section-heading-row-vertical {
+    @apply flex flex-col gap-4 pb-10;
+  }
+
+  .section-heading-pill-vertical {
+    @apply w-fit rotate-90 rounded-md bg-secondary px-5 py-2 text-xl text-secondary-foreground;
+  }
+
+  .section-heading-stem {
+    @apply h-36 w-0.5 shrink-0 bg-border;
+  }
+
+  .section-divider {
+    @apply relative z-50 my-12 border-t border-border lg:my-24;
+  }
 }
 
 /* Custom animations for biodata photos */
@@ -73,16 +133,18 @@ body {
 }
 
 @keyframes photoGlow {
-  0%, 100% {
-    box-shadow: 0 0 20px rgba(147, 51, 234, 0.3);
+  0%,
+  100% {
+    box-shadow: 0 0 20px hsl(var(--primary) / 0.35);
   }
   50% {
-    box-shadow: 0 0 30px rgba(147, 51, 234, 0.6);
+    box-shadow: 0 0 30px hsl(var(--primary) / 0.55);
   }
 }
 
 @keyframes thumbnailBounce {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0);
   }
   50% {

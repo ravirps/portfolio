@@ -18,7 +18,7 @@ export default function LayoutWrapper({ children }) {
 
   return (
     <>
-      <main className={`min-h-screen relative mx-auto text-white ${
+      <main className={`min-h-screen relative mx-auto text-foreground ${
         isBiodataPage 
           ? 'w-full p-0' 
           : 'px-6 sm:px-12 lg:max-w-[70rem] xl:max-w-[76rem] 2xl:max-w-[92rem]'

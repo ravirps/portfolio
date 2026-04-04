@@ -179,7 +179,7 @@ const AnimatedPhotoGallery = ({ onPhotoHover, onPhotoLeave }) => {
                     alt={photo.alt}
                     className="object-contain max-w-full max-h-full"
                     onLoad={() => console.log(`Fullscreen image loaded: ${photo.src}`)}
-                    onError={(e) => console.error(`Fullscreen image error: ${photo.src}`, e)}
+                    onError={() => console.error(`Fullscreen image failed to load: ${photo.src}`)}
                   />
                 ) : (
                   <Image
@@ -189,7 +189,7 @@ const AnimatedPhotoGallery = ({ onPhotoHover, onPhotoLeave }) => {
                     className="object-cover"
                     sizes="(max-width: 768px) 100vw, 50vw"
                     onLoad={() => console.log(`Image loaded: ${photo.src}`)}
-                    onError={(e) => console.error(`Image error: ${photo.src}`, e)}
+                    onError={() => console.error(`Image failed to load: ${photo.src}`)}
                   />
                 )}
               </div>
