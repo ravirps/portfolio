@@ -13,5 +13,6 @@ export const personalData = {
   stackOverflow: '',
   leetcode: "",
   devUsername: "",
-  resume: "https://drive.google.com/file/d/1Sx2VEGetAFLF0legGGTLXrxMx-AG0t9p/view?usp=sharing"
+  resume: "/Ravi_Resume_April.pdf",
+  resumeFilename: "Ravi_Resume_April.pdf"
 }

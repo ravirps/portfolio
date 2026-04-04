@@ -77,11 +77,15 @@ function HeroSection() {
               </button>
             </Link>
 
-            <Link className="flex items-center gap-1 rounded-full bg-gradient-to-r from-primary to-emerald-600 px-3 py-3 text-center text-xs font-medium uppercase tracking-wider text-primary-foreground no-underline transition-all duration-200 ease-out hover:gap-3 hover:no-underline md:px-8 md:py-4 md:text-sm md:font-semibold" role="button" target="_blank" href={personalData.resume}
+            <a
+              className="flex items-center gap-1 rounded-full bg-gradient-to-r from-primary to-emerald-600 px-3 py-3 text-center text-xs font-medium uppercase tracking-wider text-primary-foreground no-underline transition-all duration-200 ease-out hover:gap-3 hover:no-underline md:px-8 md:py-4 md:text-sm md:font-semibold"
+              role="button"
+              href={personalData.resume}
+              download={personalData.resumeFilename}
             >
               <span>Get Resume</span>
               <MdDownload size={16} />
-            </Link>
+            </a>
           </div>
 
         </div>
