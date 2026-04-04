@@ -102,12 +102,12 @@ app.get('/gmail/messages', async (req, res) => {
       return res.status(401).json({ error: 'No access token provided' });
     }
 
-    const query = req.query.q || '';
+    const query = (req.query.q && String(req.query.q).trim()) || 'in:inbox';
     const maxResults = Math.min(parseInt(req.query.maxResults) || 50, 100);
 
     const gmail = getGmailClient(accessToken);
     
-    // First, get message IDs
+    // Gmail returns messages in reverse chronological order (newest first)
     const listResponse = await gmail.users.messages.list({
       userId: 'me',
       q: query,
@@ -206,19 +206,21 @@ app.post('/gmail/run-rules', async (req, res) => {
       return res.status(401).json({ error: 'No access token provided' });
     }
 
-    const { query, rules } = req.body;
+    const { query, rules, maxResults: maxFromBody } = req.body;
     
     if (!rules || !Array.isArray(rules) || rules.length === 0) {
       return res.status(400).json({ error: 'rules array is required' });
     }
 
     const gmail = getGmailClient(accessToken);
-    
-    // Fetch messages matching the query
+    const q = (query && String(query).trim()) || 'in:inbox';
+    const maxList = Math.min(Math.max(parseInt(maxFromBody, 10) || 100, 1), 500);
+
+    // Newest first; inbox by default (read + unread unless the query adds is:unread)
     const listResponse = await gmail.users.messages.list({
       userId: 'me',
-      q: query || '',
-      maxResults: 100,
+      q,
+      maxResults: maxList,
     });
 
     if (!listResponse.data.messages || listResponse.data.messages.length === 0) {

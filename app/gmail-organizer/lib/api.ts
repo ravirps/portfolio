@@ -97,7 +97,8 @@ export async function fetchMessages(
   query: string = '',
   maxResults: number = 50
 ): Promise<BackendResponse<GmailMessage[]>> {
-  const queryParam = query ? `?q=${encodeURIComponent(query)}&maxResults=${maxResults}` : `?maxResults=${maxResults}`;
+  const q = query.trim() ? query.trim() : 'in:inbox';
+  const queryParam = `?q=${encodeURIComponent(q)}&maxResults=${maxResults}`;
   return fetchBackend<GmailMessage[]>(`/gmail/messages${queryParam}`, accessToken);
 }
 

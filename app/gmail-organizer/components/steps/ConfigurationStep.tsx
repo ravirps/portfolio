@@ -98,7 +98,7 @@ export function ConfigurationStep({
             ))}
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Choose how many of the latest emails to categorize
+            From your inbox, newest first (read and unread). The limit applies to the most recent messages in the date range.
           </p>
         </div>
 
@@ -125,7 +125,7 @@ export function ConfigurationStep({
           <div className="text-sm text-blue-800 dark:text-blue-200 space-y-1">
             <div>• {categoriesCount || 0} categories defined</div>
             <div>• Up to {emailCount} latest emails</div>
-            <div>• Date range: {dateRange.from} to {dateRange.to}</div>
+            <div>• Inbox only, date range: {dateRange.from} to {dateRange.to}</div>
             <div>• {recategorize ? 'Will re-categorize labeled emails' : 'Only unlabeled emails'}</div>
           </div>
         </div>

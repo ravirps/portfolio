@@ -28,7 +28,7 @@ interface ManualLabelerProps {
 }
 
 export default function ManualLabeler({ accessToken, labels, useMockData }: ManualLabelerProps) {
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState('in:inbox');
   const [messages, setMessages] = useState<GmailMessage[]>([]);
   const [selectedMessages, setSelectedMessages] = useState<Set<string>>(new Set());
   const [selectedLabel, setSelectedLabel] = useState('');
@@ -132,7 +132,7 @@ export default function ManualLabeler({ accessToken, labels, useMockData }: Manu
             <Label htmlFor="searchQuery" className="sr-only">Search Query</Label>
             <Input
               id="searchQuery"
-              placeholder="Search query (e.g., from:example.com, subject:invoice)"
+              placeholder="e.g. in:inbox — newest in inbox first; add filters as needed"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}

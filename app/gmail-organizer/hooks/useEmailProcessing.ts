@@ -180,7 +180,9 @@ export function useEmailProcessing({ isAuthError, handleAuthError }: UseEmailPro
     setResult(null);
 
     try {
-      const query = `after:${dateRange.from} before:${dateRange.to}`;
+      // Inbox only, newest-first (Gmail list order); includes read and unread — not is:unread
+      const g = (d: string) => d.replace(/-/g, '/');
+      const query = `in:inbox after:${g(dateRange.from)} before:${g(dateRange.to)}`;
       const rules = categories.map(cat => ({
         id: cat.id,
         condition: 'subject' as const,

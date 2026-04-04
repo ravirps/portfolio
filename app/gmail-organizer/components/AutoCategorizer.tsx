@@ -251,7 +251,7 @@ export default function AutoCategorizer({ accessToken, useMockData }: AutoCatego
           <Label htmlFor="autoQuery">Search Query</Label>
           <Input
             id="autoQuery"
-            placeholder="e.g., in:inbox, is:unread"
+            placeholder="e.g. in:inbox (newest first; read and unread)"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             disabled={running}

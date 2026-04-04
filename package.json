@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev -p 8800",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -p 8800",
     "lint": "next lint"
   },
   "dependencies": {
@@ -25,6 +25,9 @@
     "axios": "^1.6.8",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "html2canvas": "^1.4.1",
+    "html2pdf.js": "^0.14.0",
+    "jspdf": "^4.2.1",
     "lottie-react": "^2.4.1",
     "lucide-react": "^0.562.0",
     "next": "15.1.11",

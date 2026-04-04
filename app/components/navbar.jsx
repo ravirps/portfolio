@@ -1,9 +1,12 @@
-// @flow strict
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
-
+import { useState } from "react";
 
 function Navbar() {
+  const [isProjectsOpen, setIsProjectsOpen] = useState(false);
+
   return (
     <nav className="bg-transparent">
       <div className="flex items-center justify-between py-5">
@@ -40,16 +43,48 @@ function Navbar() {
           <li>
             <Link className="block px-4 py-2 no-underline outline-none hover:no-underline" href="/#education"><div className="text-sm text-white transition-colors duration-300 hover:text-pink-600">EDUCATION</div></Link>
           </li>
-          <li>
-            <Link className="block px-4 py-2 no-underline outline-none hover:no-underline" href="/#projects"><div className="text-sm text-white transition-colors duration-300 hover:text-pink-600">PROJECTS</div></Link>
+          <li 
+            className="relative group"
+            onMouseEnter={() => setIsProjectsOpen(true)}
+            onMouseLeave={() => setIsProjectsOpen(false)}
+          >
+            <Link 
+              href="/#projects" 
+              className="block px-4 py-2 no-underline outline-none hover:no-underline"
+            >
+              <div className="text-sm text-white transition-colors duration-300 hover:text-pink-600">
+                PROJECTS ▾
+              </div>
+            </Link>
+            {isProjectsOpen && (
+              <div className="absolute top-full left-0 mt-0 bg-[#0d1224] border border-[#353951] rounded-md shadow-lg min-w-[240px] z-50">
+                <div className="px-4 py-2 text-xs text-gray-400 border-b border-[#353951]">Live Apps</div>
+                <Link 
+                  href="/gmail-organizer" 
+                  className="block px-4 py-3 text-sm text-white hover:bg-[#1a1f35] hover:text-[#16f2b3] transition-colors duration-300 no-underline"
+                  onClick={() => setIsProjectsOpen(false)}
+                >
+                  <div className="font-medium">AI Powered Gmail Organiser</div>
+                  <div className="text-xs text-gray-400 mt-1">Organize emails with AI</div>
+                </Link>
+                <Link 
+                  href="/kanban" 
+                  className="block px-4 py-3 text-sm text-white hover:bg-[#1a1f35] hover:text-[#16f2b3] transition-colors duration-300 no-underline border-t border-[#353951]"
+                  onClick={() => setIsProjectsOpen(false)}
+                >
+                  <div className="font-medium">Kanban Board</div>
+                  <div className="text-xs text-gray-400 mt-1">Task management system</div>
+                </Link>
+              </div>
+            )}
           </li>
           <li>
-            <Link className="block px-4 py-2 no-underline outline-none hover:no-underline" href="/kanban"><div className="text-sm text-white transition-colors duration-300 hover:text-pink-600">KANBAN</div></Link>
+            <Link className="block px-4 py-2 no-underline outline-none hover:no-underline" href="/resume"><div className="text-sm text-white transition-colors duration-300 hover:text-pink-600">RESUME</div></Link>
           </li>
         </ul>
       </div>
     </nav>
   );
-};
+}
 
 export default Navbar;
