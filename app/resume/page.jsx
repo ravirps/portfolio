@@ -63,7 +63,7 @@ export default function Resume() {
             Summary
           </h2>
           <p className="text-sm leading-relaxed">
-            Software Engineer with <span className="font-bold">4.5+ years at AiDash</span> building enterprise SaaS platforms. 
+            Software Engineer with <span className="font-bold">5 years at AiDash</span> building enterprise SaaS platforms. 
             Specialized in React development, and geospatial visualization. Architected <span className="font-bold">Server-Driven UI framework</span> and 
             delivered solutions serving <span className="font-bold">100+ B2B clients</span>. <span className="font-bold">IIT (BHU) Varanasi</span> graduate 
             with strong foundation in algorithms and scalable system design.

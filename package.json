@@ -4,8 +4,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "clean": "rm -rf .next",
+    "clean": "rm -rf .next node_modules/.cache",
     "dev": "next dev -p 8800",
+    "dev:clean": "npm run clean && next dev -p 8800",
     "build": "next build",
     "start": "next start -p 8800",
     "lint": "next lint"

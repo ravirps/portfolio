@@ -7,8 +7,8 @@ import "../css/globals.scss";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata = {
-  title: "Biodata - Ravi Pratap Singh",
-  description: "Marriage biodata of Ravi Pratap Singh - Software Engineer",
+  title: "Biodata",
+  description: "Marriage biodata of Ravi Pratap Singh — Software Engineer.",
 };
 
 export default function BiodataLayout({ children }) {

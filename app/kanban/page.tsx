@@ -6,8 +6,9 @@ import { groupTasksByColumn } from "./lib/utils";
 import { ArrowLeft, Sparkles, Zap, Code2 } from "lucide-react";
 
 export const metadata = {
-  title: "Kanban Board – Next.js Demo",
-  description: "A modern Kanban board built with Next.js, TypeScript, Tailwind, and @dnd-kit",
+  title: "Kanban Board",
+  description:
+    "A Kanban board demo built with Next.js, TypeScript, Tailwind CSS, and @dnd-kit.",
 };
 
 export default async function KanbanPage() {

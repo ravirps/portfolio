@@ -47,6 +47,16 @@ function Navbar() {
             <li>
               <Link
                 className="block px-2 py-2 no-underline outline-none hover:no-underline sm:px-4"
+                href="/#education"
+              >
+                <div className="text-foreground transition-colors duration-300 hover:text-primary">
+                  EDUCATION
+                </div>
+              </Link>
+            </li>
+            <li>
+              <Link
+                className="block px-2 py-2 no-underline outline-none hover:no-underline sm:px-4"
                 href="/#experience"
               >
                 <div className="text-foreground transition-colors duration-300 hover:text-primary">
@@ -61,16 +71,6 @@ function Navbar() {
               >
                 <div className="text-foreground transition-colors duration-300 hover:text-primary">
                   SKILLS
-                </div>
-              </Link>
-            </li>
-            <li>
-              <Link
-                className="block px-2 py-2 no-underline outline-none hover:no-underline sm:px-4"
-                href="/#education"
-              >
-                <div className="text-foreground transition-colors duration-300 hover:text-primary">
-                  EDUCATION
                 </div>
               </Link>
             </li>
