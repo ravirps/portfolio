@@ -1,6 +1,6 @@
 import { Rule, GmailLabel, GmailMessage, AutoRunResult, BackendResponse } from '../types';
 
-const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5001';
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5000';
 
 /**
  * Helper function to make authenticated requests to the backend
