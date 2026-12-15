@@ -1,0 +1,1 @@
+{"name":"@ravi/ui","version":"1.0.0","private":true,"exports":"./index.tsx","scripts":{"build":"storybook build --quiet"},"dependencies":{"@storybook/react-vite":"^11.0.6","radix-ui":"^1.8.4","react":"^19.3.1","react-dom":"^19.3.1","storybook":"^11.0.6","vite":"^8.4.4"}}
