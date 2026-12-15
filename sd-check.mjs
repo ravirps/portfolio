@@ -54,5 +54,33 @@ export async function checkDataViews(page, url) {
   await page.getByLabel("Component JSON").fill("[]");
   await page.getByText(/Last valid preview/).waitFor();
   await page.getByText("Reset JSON").click();
+  const editor = page.getByLabel("Component JSON");
+  const config = JSON.parse(await editor.inputValue());
+  config[0].zoom = 6;
+  await editor.fill(JSON.stringify(config));
+  const counts = page.locator(".geo-counts > div");
+  await page
+    .locator(".geo-counts")
+    .getByText("120", { exact: true })
+    .or(page.getByText(/WebGL is unavailable/))
+    .first()
+    .waitFor();
+  if (!(await page.getByText(/WebGL is unavailable/).count())) {
+    await page
+      .locator(".geo-counts")
+      .getByText("120", { exact: true })
+      .waitFor();
+    const bounds = await counts.first().boundingBox();
+    await page.mouse.click(
+      bounds.x + bounds.width / 2,
+      bounds.y + bounds.height / 2,
+    );
+    await page
+      .locator(".geo-counts")
+      .getByText("120", { exact: true })
+      .waitFor({ state: "hidden" });
+    await counts.first().waitFor();
+    console.log("Cluster counts and zoom OK");
+  }
   console.log("Linked SDUI components OK");
 }

@@ -131,3 +131,18 @@
 .geo-data .ag-cell {
   color: #222;
 }
+.geo-counts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  color: white;
+  font: 700 13px/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+.geo-counts > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+}

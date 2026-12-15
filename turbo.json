@@ -1,6 +1,7 @@
 {
   "tasks": {
     "build": {
+      "dependsOn": ["^build"],
       "env": ["NEXT_PUBLIC_MAPBOX_TOKEN"],
       "outputs": ["out/**", "storybook-static/**"]
     }

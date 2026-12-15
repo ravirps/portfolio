@@ -92,6 +92,48 @@ export function DataTable({
     </div>
   );
 }
+// The raster style has no glyph server. Project the cluster counts over the
+// rendered circles so both map styles can use the same local typography.
+function showClusterCounts(map: GLMap) {
+  const overlay = document.createElement("div");
+  overlay.className = "geo-counts";
+  map.getCanvasContainer().append(overlay);
+  const labels = new Map<number, HTMLDivElement>();
+  function sync() {
+    const visible = new Set<number>();
+    for (const feature of map.queryRenderedFeatures({
+      layers: ["markers"],
+      filter: ["has", "point_count"],
+    })) {
+      if (feature.geometry.type !== "Point" || !feature.properties) continue;
+      const { cluster_id: id, point_count: count } = feature.properties;
+      if (visible.has(id)) continue;
+      visible.add(id);
+      let label = labels.get(id);
+      if (!label) {
+        label = document.createElement("div");
+        label.textContent = String(count);
+        labels.set(id, label);
+        overlay.append(label);
+      }
+      const point = map.project(
+        feature.geometry.coordinates as [number, number],
+      );
+      label.style.transform = `translate(${point.x}px,${point.y}px) translate(-50%,-50%)`;
+    }
+    for (const [id, label] of labels)
+      if (!visible.has(id)) {
+        label.remove();
+        labels.delete(id);
+      }
+  }
+  map.on("render", sync);
+  map.once("remove", () => {
+    map.off("render", sync);
+    overlay.remove();
+  });
+}
+
 export function InspectionMap({
   config,
   rows,
@@ -183,11 +225,17 @@ export function InspectionMap({
               "#cd4215",
               "#007e73",
             ],
-            "circle-radius": ["case", ["has", "point_count"], 12, 6],
+            "circle-radius": [
+              "case",
+              ["has", "point_count"],
+              ["step", ["get", "point_count"], 13, 10, 15, 100, 19],
+              6,
+            ],
             "circle-stroke-width": 2,
             "circle-stroke-color": "#ffffff",
           },
         });
+        if (config.cluster) showClusterCounts(instance);
         instance.on("click", "markers", (e) => {
           const f = e.features?.[0];
           if (!f || f.geometry.type !== "Point") return;
