@@ -44,7 +44,27 @@ try {
       }
       console.log(id, "OK");
     }
-    await page.goto(url + "/storybook/");
+    await page.goto(url + "/#ui");
+    await page.locator("dialog .cta").click();
+    const frame = page.frameLocator("#storybook-preview-iframe");
+    await frame.getByRole("heading", { name: "Inspection queue" }).waitFor();
+    await frame.getByRole("button", { name: /Districts/ }).click();
+    await frame.getByRole("searchbox").fill("nor");
+    await frame.getByRole("checkbox", { name: "North" }).press("Space");
+    await frame.getByRole("button", { name: "Done" }).click();
+    await frame.getByText("2 of 12 assets").waitFor();
+    const assign = frame.getByRole("button", { name: /Assign to crew/ });
+    await assign.click();
+    await frame.getByRole("button", { name: "Cancel" }).click();
+    await assign.click();
+    await frame.getByRole("button", { name: "Confirm" }).click();
+    await frame.getByText("Assigned 2 to Crew A.").waitFor();
+    await frame.getByText("0 of 12 assets").waitFor();
+    await frame.getByText("Reset filters").click();
+    await frame.getByRole("slider").press("End");
+    await frame.getByText("0 of 12 assets").waitFor();
+    console.log("Inspection workflow OK");
+
     await page.getByText("Field controls", { exact: false }).first().waitFor();
   }
 } finally {

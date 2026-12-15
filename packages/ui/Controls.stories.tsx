@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Toggle, Range, Panels } from "./index";
-export default { title: "Ravi UI / Field controls" };
+export default { title: "Ravi UI / Field controls", tags: ["autodocs"] };
 export const LayerSwitch = {
   args: { label: "Show risk layer" },
   render: ({ label }: { label: string }) => {

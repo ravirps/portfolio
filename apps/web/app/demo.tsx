@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useState, useEffect } from "react";
-import { Toggle, Panels } from "@ravi/ui";
+import { Toggle, Panels, TextField } from "@ravi/ui";
 import { parse, Field } from "./model";
 const Grid = dynamic(() => import("./grid"), { ssr: false }),
   Geo = dynamic(() => import("./geo"), { ssr: false });
@@ -29,10 +29,7 @@ function Form({ json }: { json: string }) {
       <legend>Inspection form</legend>
       {fields.map(({ type, label }, i) =>
         type === "text" ? (
-          <label key={i}>
-            {label}
-            <input />
-          </label>
+          <TextField key={i} label={label} />
         ) : (
           <SwitchField key={i} label={label} />
         ),

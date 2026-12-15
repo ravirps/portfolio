@@ -1,0 +1,200 @@
+:root {
+  --ru-accent: var(--accent, #b53b17);
+  --ru-fg: var(--ink, #212420);
+  --ru-bg: var(--bg, #fffefa);
+  --ru-line: var(--line, #d7d9d2);
+  --ru-muted: var(--sub, #585b55);
+  --ru-soft: var(--soft, #f2f3ef);
+}
+[data-theme="dark"] {
+  --ru-accent: #ff9169;
+  --ru-fg: #f9f8f3;
+  --ru-bg: #191b19;
+  --ru-line: #494d47;
+  --ru-muted: #c6c9c1;
+  --ru-soft: #292d28;
+}
+:where([class^="ru-"], [class^="ru-"] *) {
+  box-sizing: border-box;
+}
+:is([class^="ru-"], [class^="ru-"] *):focus-visible {
+  outline: 3px solid var(--ru-accent);
+  outline-offset: 3px;
+}
+:is([class^="ru-"], [class^="ru-"] *):disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.ru-btn,
+.ru-panels button,
+.ru-option button,
+.ru-toggle button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+}
+.ru-btn {
+  background: var(--ru-fg);
+  color: var(--ru-bg);
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 7px;
+  padding: 11px 16px;
+  line-height: 1.35;
+}
+.ru-btn.secondary,
+.ru-panels button {
+  color: var(--ru-fg);
+  background: var(--ru-soft);
+}
+.ru-btn:hover:not(:disabled) {
+  background: var(--ru-accent);
+  color: var(--ru-bg);
+}
+.ru-toggle,
+.ru-option,
+.ru-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ru-toggle button {
+  width: 42px;
+  border-radius: 20px;
+  padding: 4px;
+  background: #767974;
+}
+.ru-toggle button span {
+  display: block;
+  border-radius: 50%;
+  background: white;
+  width: 16px;
+  height: 16px;
+}
+.ru-toggle button span[data-state="checked"] {
+  transform: translateX(18px);
+}
+.ru-toggle button[data-state="checked"],
+.ru-option button[data-state="checked"],
+.ru-range span span span,
+.ru-range [role="slider"] {
+  background: var(--ru-accent);
+}
+.ru-range {
+  min-width: 155px;
+}
+.ru-range > span {
+  display: flex;
+  align-items: center;
+  position: relative;
+  height: 32px;
+  touch-action: none;
+}
+.ru-range > span > span:first-child {
+  position: relative;
+  background: #aaa;
+  height: 4px;
+  flex: 1;
+}
+.ru-range > span > span:first-child span {
+  position: absolute;
+  height: 100%;
+}
+.ru-range [role="slider"] {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: block;
+}
+.ru-panels [role="tablist"] {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.ru-panels button {
+  padding: 10px;
+  border-radius: 5px;
+}
+.ru-panels button[data-state="active"] {
+  box-shadow: inset 0 -3px var(--ru-accent);
+}
+.ru-panels [role="tabpanel"] {
+  padding: 14px 0;
+}
+.ru-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.ru-field label {
+  margin: 0;
+  font-weight: 600;
+  font-size: 14px;
+}
+.ru-field input {
+  font: inherit;
+  color: inherit;
+  background: var(--ru-bg);
+  padding: 10px;
+  border-radius: 6px;
+  width: 100%;
+  border: 1px solid var(--ru-muted);
+}
+.ru-field div {
+  font-size: 13px;
+  color: var(--ru-muted);
+}
+.ru-field [role="alert"] {
+  color: var(--ru-accent);
+}
+.ru-field input[aria-invalid="true"] {
+  border-color: var(--ru-accent);
+}
+.ru-option {
+  padding: 8px 0;
+}
+.ru-option button {
+  background: transparent;
+  border: 1px solid var(--ru-muted);
+  height: 22px;
+  width: 22px;
+  padding: 0;
+  border-radius: 5px;
+  color: var(--ru-bg);
+}
+.ru-actions {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+.ru-overlay {
+  position: fixed;
+  inset: 0;
+  background: #0006;
+  z-index: 5000;
+}
+.ru-menu,
+.ru-dialog {
+  background: var(--ru-bg);
+  color: var(--ru-fg);
+  font: 15px/1.5 system-ui;
+  padding: 20px;
+  border: 1px solid var(--ru-line);
+  border-radius: 12px;
+  box-shadow: 0 12px 40px #1112;
+  z-index: 5001;
+  max-height: 85vh;
+  overflow: auto;
+  width: min(290px, 92vw);
+}
+.ru-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(390px, 90vw);
+}
+.ru-dialog h2 {
+  font-size: 20px;
+  margin: 0;
+}

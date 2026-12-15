@@ -1,0 +1,53 @@
+.ru-work h1 {
+  font-size: clamp(29px, 5vw, 44px);
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+  margin: 10px 0;
+}
+.ru-work p {
+  color: var(--ru-muted);
+  margin: 10px 0 22px;
+}
+.ru-eyebrow {
+  font: 12px monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ru-accent);
+}
+.ru-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 18px 0;
+  border-block: 1px solid var(--ru-line);
+}
+.ru-work table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 15px 0;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(12px, 3vw, 15px);
+}
+.ru-work th,
+.ru-work td {
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--ru-line);
+}
+.ru-work th {
+  background: var(--ru-soft);
+  color: var(--ru-muted);
+}
+.ru-work details {
+  margin-top: 32px;
+  border-top: 1px solid var(--ru-line);
+  padding: 16px 0;
+}
+.ru-work summary {
+  cursor: pointer;
+}
+.ru-work a {
+  color: var(--ru-accent);
+}

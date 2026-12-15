@@ -214,7 +214,11 @@ export default function Home() {
           <p>{hint}</p>
           <a
             className="cta"
-            href={id === "ui" ? "/storybook/" : "/lab/" + id + "/"}
+            href={
+              id === "ui"
+                ? "/storybook/?path=/story/ravi-ui-inspection-workspace--plan-inspections"
+                : "/lab/" + id + "/"
+            }
           >
             {action}
             <ArrowUpRight />

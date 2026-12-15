@@ -5,7 +5,7 @@ export const work = [
     "Built a library of 40+ shared React components, reducing duplicate UI code by roughly 30%.",
     "Explore Storybook",
     "Teams needed consistent controls across workflows. I built reusable components with configurable behavior. The public sample uses Radix primitives for keyboard handling and controlled React props for application state.",
-    "Try the switch and slider, then edit their labels in Controls.",
+    "Filter the inspection queue and assign a crew. Explore the eight shared components in Storybook, then try the same district picker in the data grid.",
   ],
   [
     "schema",
