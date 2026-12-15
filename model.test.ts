@@ -69,3 +69,38 @@ test.each(["duplicate", "reference", "unknown", "range", "reserved", "extra"])(
     ).toThrow();
   },
 );
+import { mapExample, tableExample } from "@ravi/ui/schemas";
+test("SDUI renders data views without submitting records", () => {
+  const config = decode(
+    JSON.stringify({
+      title: "Review",
+      fields: [
+        { ...tableExample, id: "records", label: "Assets" },
+        {
+          ...mapExample,
+          id: "location",
+          label: "Locations",
+          role: "supervisor",
+        },
+      ],
+    }),
+  );
+  expect(project(config.fields, "supervisor", {}).visible).toHaveLength(2);
+  expect(project(config.fields, "inspector", {}).visible).toHaveLength(1);
+  expect(project(config.fields, "supervisor", {}).payload).toEqual({});
+});
+test.each([
+  { ...tableExample, columns: ["risk", "risk"] },
+  { ...tableExample, pageSize: -1 },
+  { ...mapExample, center: [20, 200] },
+  { ...mapExample, source: "other" },
+])("rejects invalid data view %o", (field) => {
+  expect(() =>
+    decode(
+      JSON.stringify({
+        title: "Review",
+        fields: [{ ...field, id: "a", label: "Data" }],
+      }),
+    ),
+  ).toThrow();
+});

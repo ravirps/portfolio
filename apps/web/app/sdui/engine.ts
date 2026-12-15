@@ -1,3 +1,4 @@
+import { tableSchema, mapSchema } from "@ravi/ui/schemas";
 import { z } from "zod";
 const id = z
   .string()
@@ -14,6 +15,8 @@ const base = {
   when: id.optional(),
 };
 const field = z.discriminatedUnion("type", [
+  tableSchema.extend(base),
+  mapSchema.extend(base),
   z.strictObject({
     ...base,
     type: z.literal("text"),
@@ -69,7 +72,7 @@ export function decode(raw: string): Config {
       (issue.path.join(".") || "schema") +
         " · " +
         (issue.path.at(-1) === "type"
-          ? "Choose text, select, switch or range."
+          ? "Choose text, select, switch, range, datatable or map."
           : issue.message),
     );
   }
@@ -81,6 +84,7 @@ export function project(fields: Field[], role: Role, values: Values) {
   const visible = fields.filter((f) => {
     if ((f.role && f.role !== role) || (f.when && payload[f.when] !== true))
       return false;
+    if (f.type === "map" || f.type === "datatable") return true;
     const value =
       values[f.id] ??
       (f.type === "range"

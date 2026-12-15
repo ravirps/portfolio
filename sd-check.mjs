@@ -38,3 +38,21 @@ export async function verifySchema(page) {
   await byLabel("Pole ID").waitFor();
   console.log("SDUI workflow OK");
 }
+
+export async function checkDataViews(page, url) {
+  await page.goto(
+    url +
+      "/storybook/iframe.html?id=ravi-ui-sdui-linked--playground&viewMode=story",
+  );
+  await page.getByText("UT-1002", { exact: true }).first().click();
+  const locator = page.getByLabel("Locate asset");
+  await page.getByText("Selected asset · UT-1002").waitFor();
+  assert.equal(await locator.inputValue(), "UT-1002");
+  await locator.selectOption("UT-1040");
+  await page.locator(".ag-row-selected").getByText("UT-1040").waitFor();
+  await page.getByText("Configuration JSON").click();
+  await page.getByLabel("Component JSON").fill("[]");
+  await page.getByText(/Last valid preview/).waitFor();
+  await page.getByText("Reset JSON").click();
+  console.log("Linked SDUI components OK");
+}

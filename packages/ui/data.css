@@ -1,0 +1,133 @@
+.geo-data {
+  min-width: 0;
+  width: 100%;
+  font: 14px/1.5 system-ui;
+  overflow-wrap: normal;
+}
+.geo-data > input,
+.geo-tools select,
+.geo-tools button {
+  background: var(--ru-bg);
+  color: var(--ru-fg);
+  border: 1px solid var(--ru-line);
+  border-radius: 7px;
+  padding: 10px 12px;
+  font: inherit;
+}
+.geo-data > input {
+  margin-bottom: 10px;
+  width: 100%;
+}
+.geo-data .ag-root-wrapper button {
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+.geo-data .ag-paging-panel {
+  gap: 6px;
+  flex-wrap: wrap;
+  min-height: 54px;
+  padding: 5px;
+}
+.geo-canvas {
+  height: 350px;
+  position: relative;
+  background: #dee7ea;
+  border-radius: 10px;
+  overflow: hidden;
+  color: #23272a;
+}
+.geo-pin {
+  width: 24px;
+  height: 24px;
+  border: 3px solid #272733;
+  border-radius: 100%;
+  pointer-events: none;
+}
+.geo-key,
+.geo-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+.geo-key {
+  font-size: 13px;
+}
+.geo-key div {
+  color: #007b70;
+}
+.geo-key div:nth-child(3) {
+  color: var(--ru-accent);
+}
+.geo-key div:nth-child(4) {
+  color: var(--ru-muted);
+}
+.geo-tools button {
+  cursor: pointer;
+}
+.geo-data .mapboxgl-ctrl button {
+  padding: 0;
+  background-color: transparent;
+}
+.geo-story h1 {
+  font: 650 clamp(26px, 4vw, 38px)/1.1 system-ui;
+  letter-spacing: -0.04em;
+  margin: 10px 0;
+}
+.geo-story small {
+  color: var(--ru-accent);
+  font: 12px monospace;
+  letter-spacing: 1px;
+}
+.geo-story p {
+  color: var(--ru-muted);
+}
+.geo-story summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.geo-story textarea {
+  width: 100%;
+  box-sizing: border-box;
+  height: 180px;
+  color: #e9edf2;
+  background: #21252d;
+  padding: 14px;
+  font: 13px/1.5 monospace;
+  margin-top: 10px;
+  border-radius: 8px;
+}
+.geo-story details {
+  border-block: 1px solid var(--ru-line);
+  padding: 12px 0;
+}
+.geo-story pre {
+  padding: 12px;
+  background: var(--ru-soft);
+  border-radius: 7px;
+}
+.geo-key div:nth-child(3) {
+  color: var(--ru-accent, #b43e18);
+}
+.geo-key div:nth-child(4) {
+  color: #375775;
+}
+[data-theme="dark"] .geo-key div:first-of-type {
+  color: #6cdac1;
+}
+[data-theme="dark"] .geo-key div:nth-child(4) {
+  color: #9abedf;
+}
+.geo-data .mapboxgl-ctrl-attrib a {
+  color: #253942;
+}
+.geo-canvas .mapboxgl-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.geo-data .ag-cell {
+  color: #222;
+}

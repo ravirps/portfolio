@@ -1,4 +1,4 @@
-import { verifySchema } from "./sd-check.mjs";
+import { verifySchema, checkDataViews } from "./sd-check.mjs";
 import { chromium } from "playwright";
 const browser = await chromium.launch(
   process.platform === "darwin" ? { channel: "chrome" } : {},
@@ -68,6 +68,7 @@ try {
     console.log("Inspection workflow OK");
 
     await page.getByText("Field controls", { exact: false }).first().waitFor();
+    await checkDataViews(page, url);
   }
 } finally {
   await browser.close();

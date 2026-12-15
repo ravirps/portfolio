@@ -1,1 +1,8 @@
-{ "tasks": { "build": { "outputs": ["out/**", "storybook-static/**"] } } }
+{
+  "tasks": {
+    "build": {
+      "env": ["NEXT_PUBLIC_MAPBOX_TOKEN"],
+      "outputs": ["out/**", "storybook-static/**"]
+    }
+  }
+}

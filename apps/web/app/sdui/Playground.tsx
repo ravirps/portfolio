@@ -1,5 +1,15 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { mapExample, tableExample, inspections } from "@ravi/ui/schemas";
+const DataTable = dynamic(
+  () => import("@ravi/ui/data").then((m) => m.DataTable),
+  { ssr: false },
+);
+const InspectionMap = dynamic(
+  () => import("@ravi/ui/data").then((m) => m.InspectionMap),
+  { ssr: false },
+);
 import CodeMirror from "@uiw/react-codemirror";
 import { json } from "@codemirror/lang-json";
 import { EditorView } from "@codemirror/view";
@@ -42,6 +52,8 @@ type Draft = {
   values: Values;
 };
 type Props = {
+  selected: string;
+  onSelect: (v: string) => void;
   field: Field;
   value: Values[string];
   update: (v: Values[string]) => void;
@@ -49,6 +61,31 @@ type Props = {
   options: Options;
 };
 const registry: Record<Field["type"], React.FC<Props>> = {
+  datatable: ({ field, selected, onSelect }) =>
+    field.type === "datatable" ? (
+      <div>
+        <h4>{field.label}</h4>
+        <DataTable
+          config={field}
+          rows={inspections}
+          selected={selected}
+          onSelect={onSelect}
+        />
+      </div>
+    ) : null,
+  map: ({ field, selected, onSelect }) =>
+    field.type === "map" ? (
+      <div>
+        <h4>{field.label}</h4>
+        <InspectionMap
+          config={field}
+          rows={inspections}
+          token={process.env.NEXT_PUBLIC_MAPBOX_TOKEN}
+          selected={selected}
+          onSelect={onSelect}
+        />
+      </div>
+    ) : null,
   text: ({ field, value, update, error }) => (
     <TextField
       label={field.label + ("required" in field && field.required ? " *" : "")}
@@ -231,6 +268,7 @@ function Studio({
   const { visible, payload, missing } = project(config.fields, role, values);
   const [attempt, setAttempt] = useState(false),
     [copied, copy] = useState("Copy JSON");
+  const [selected, onSelect] = useState("");
   const [editor, setEditor] = useState<EditorView>();
   function edit(next: string, reset = false) {
     setAttempt(false);
@@ -260,6 +298,11 @@ function Studio({
     let n = 1;
     while (config.fields.some((f) => f.id === type + n)) n++;
     const f = {
+      ...(type === "datatable"
+        ? tableExample
+        : type === "map"
+          ? mapExample
+          : {}),
       id: type + n,
       type,
       label: "New " + type,
@@ -293,14 +336,19 @@ function Studio({
                 <Copy />
                 {copied}
               </button>
-              <button onClick={() => edit(draft.original, true)}>
+              <button
+                onClick={() => {
+                  onSelect("");
+                  edit(draft.original, true);
+                }}
+              >
                 <RotateCcw />
                 Reset
               </button>
             </div>
           </div>
           <div className="sd-add">
-            Add field{" "}
+            Add{" "}
             {Object.keys(registry).map((t) => (
               <button
                 key={t}
@@ -360,6 +408,8 @@ function Studio({
                 const Control = registry[f.type];
                 return (
                   <Control
+                    selected={selected}
+                    onSelect={onSelect}
                     key={f.id}
                     field={f}
                     options={options}
@@ -380,6 +430,7 @@ function Studio({
                 <button
                   type="button"
                   onClick={() => {
+                    onSelect("");
                     change({ values: {} });
                     setAttempt(false);
                   }}
@@ -448,6 +499,11 @@ function Studio({
             </div>
           ))}
         </details>
+        <p>
+          <a href="/storybook/?path=/story/ravi-ui-sdui-linked--playground">
+            Explore the linked map and table in Storybook ↗
+          </a>
+        </p>
         <details>
           <summary>Schema reference</summary>
           <p>
