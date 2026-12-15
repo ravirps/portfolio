@@ -1,0 +1,11 @@
+{
+  "title": "Pole inspection",
+  "fields": [
+    { "id": "asset", "type": "text", "label": "Pole ID", "required": true },
+    { "id": "district", "type": "select", "label": "District", "source": "districts", "required": true },
+    { "id": "risk", "type": "range", "label": "Risk score", "initial": 65 },
+    { "id": "urgent", "type": "switch", "label": "Escalate inspection" },
+    { "id": "reason", "type": "text", "label": "Escalation reason", "when": "urgent", "required": true },
+    { "id": "crew", "type": "select", "label": "Assign crew", "source": "crews", "role": "supervisor" }
+  ]
+}

@@ -16,3 +16,56 @@ test.each([
 test("includes threshold boundary", () => expect(filter(100)).toHaveLength(10));
 test("shows the entire dataset at minimum risk", () =>
   expect(filter(1)).toHaveLength(1000));
+import { decode, project } from "./apps/web/app/sdui/engine";
+import valley from "./apps/web/public/api/inspections/valley.json";
+import coastal from "./apps/web/public/api/inspections/coastal.json";
+const config = decode(JSON.stringify(valley));
+test("both published schemas parse", () =>
+  expect(decode(JSON.stringify(coastal)).fields).toHaveLength(6));
+test("hidden answers stay out of the payload", () => {
+  const result = project(config.fields, "inspector", {
+    urgent: false,
+    reason: "old",
+    crew: "Cedar 02",
+  });
+  expect(result.payload).toEqual({
+    asset: "",
+    district: "",
+    urgent: false,
+    risk: 65,
+  });
+  expect(result.missing).toEqual(["asset", "district"]);
+});
+test("conditional field becomes required, whitespace is empty", () => {
+  const result = project(config.fields, "supervisor", {
+    urgent: true,
+    reason: "   ",
+    crew: "Pine 03",
+  });
+  expect(result.missing).toContain("reason");
+  expect(result.payload.crew).toBe("Pine 03");
+});
+test.each(["duplicate", "reference", "unknown", "range", "reserved", "extra"])(
+  "rejects invalid schema: %s",
+  (kind) => {
+    const field = {
+      ...config.fields[0],
+      ...{
+        duplicate: { id: "risk" },
+        reference: { when: "missing" },
+        unknown: { type: "script" },
+        range: { type: "range", initial: 111, required: undefined },
+        reserved: { id: "constructor" },
+        extra: { html: "foo" },
+      }[kind],
+    };
+    expect(() =>
+      decode(
+        JSON.stringify({
+          ...config,
+          fields: [field, ...config.fields.slice(1)],
+        }),
+      ),
+    ).toThrow();
+  },
+);

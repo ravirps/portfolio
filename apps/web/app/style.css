@@ -84,7 +84,8 @@ svg:not(.terrain) {
   letter-spacing: -2px;
   margin-right: auto;
 }
-span,
+.logo span,
+header h1 span,
 small,
 aside {
   color: var(--accent);

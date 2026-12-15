@@ -13,7 +13,7 @@ export const work = [
     "Led development of a server-driven UI framework that let teams change customer screens without a frontend deployment.",
     "Edit live JSON",
     "I designed a JSON configuration engine and reusable component APIs. The demo limits the schema to known field types so invalid configuration never executes arbitrary code.",
-    "Change a label or add a field. The preview validates each edit.",
+    "Edit JSON, switch utilities and roles, then inspect which fields reach the submission payload.",
   ],
   [
     "tenants",

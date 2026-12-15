@@ -1,3 +1,4 @@
+import { verifySchema } from "./sd-check.mjs";
 import { chromium } from "playwright";
 const browser = await chromium.launch(
   process.platform === "darwin" ? { channel: "chrome" } : {},
@@ -26,7 +27,7 @@ try {
     await page.locator("dialog[open]").waitFor();
     await page.keyboard.press("Escape");
     for (const [id, selector] of Object.entries({
-      schema: "textarea",
+      schema: ".cm-content",
       tenants: "select",
       grid: ".ag-row",
       map: ".leaflet-container",
@@ -38,6 +39,7 @@ try {
     })) {
       await page.goto(url + "/lab/" + id + "/");
       await page.locator(selector).first().waitFor();
+      if (id === "schema") await verifySchema(page);
       if (id === "performance") {
         await page.locator("button").first().click();
         await page.locator("output").waitFor();

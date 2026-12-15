@@ -1,0 +1,11 @@
+{
+  "title": "Circuit survey",
+  "fields": [
+    { "id": "circuit", "type": "text", "label": "Circuit reference", "required": true },
+    { "id": "team", "type": "select", "label": "Survey team", "source": "crews", "required": true },
+    { "id": "damage", "type": "switch", "label": "Storm damage observed" },
+    { "id": "severity", "type": "range", "label": "Damage severity", "initial": 30, "when": "damage" },
+    { "id": "notes", "type": "text", "label": "Damage notes", "when": "damage", "required": true },
+    { "id": "review", "type": "switch", "label": "Approve follow-up visit", "role": "supervisor" }
+  ]
+}

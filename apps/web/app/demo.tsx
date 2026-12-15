@@ -5,14 +5,6 @@ import { Toggle, Panels, TextField } from "@ravi/ui";
 import { parse, Field } from "./model";
 const Grid = dynamic(() => import("./grid"), { ssr: false }),
   Geo = dynamic(() => import("./geo"), { ssr: false });
-const initial = JSON.stringify(
-  [
-    { type: "text", label: "Location" },
-    { type: "switch", label: "Urgent" },
-  ],
-  null,
-  2,
-);
 function SwitchField({ label }: { label: string }) {
   const [v, set] = useState(false);
   return <Toggle label={label} value={v} onChange={set} />;
@@ -35,21 +27,6 @@ function Form({ json }: { json: string }) {
         ),
       )}
     </fieldset>
-  );
-}
-function Schema() {
-  const [json, set] = useState(initial);
-  return (
-    <>
-      <textarea
-        aria-label="Schema"
-        rows={11}
-        value={json}
-        onChange={(e) => set(e.target.value)}
-      />
-      <button onClick={() => set(initial)}>Reset JSON</button>
-      <Form json={json} />
-    </>
   );
 }
 function Tenants() {
@@ -175,7 +152,7 @@ function Report() {
   }, []);
   return data ? (
     <>
-      <b>{data.coverage}% line coverage · model.ts only</b>
+      <b>{data.coverage}% line coverage · model.ts and SDUI engine</b>
       <ul>
         {data.tests.map((t) => (
           <li key={t.title}>
@@ -190,8 +167,6 @@ function Report() {
 }
 export default function Demo({ id }: { id: string }) {
   switch (id) {
-    case "schema":
-      return <Schema />;
     case "tenants":
       return <Tenants />;
     case "map":

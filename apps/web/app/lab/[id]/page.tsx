@@ -1,3 +1,4 @@
+import Playground from "../../sdui/Playground";
 import { work } from "../../content";
 import Demo from "../../demo";
 export function generateStaticParams() {
@@ -9,6 +10,7 @@ export default async function Lab({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  if (id === "schema") return <Playground />;
   const [, title, , , detail, hint] = work.find((w) => w[0] === id)!;
   return (
     <main className="lab">

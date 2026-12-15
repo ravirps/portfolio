@@ -1,0 +1,304 @@
+.sd {
+  max-width: 1220px;
+  padding: 0 36px 60px;
+}
+.sd-top,
+.sd-head,
+.sd-pickers,
+.sd-bar,
+.sd-right,
+.sd-add,
+.sd-validation,
+.sd-submit,
+.sd-top a,
+.sd-code button,
+.sd-submit button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sd-top,
+.sd-head {
+  justify-content: space-between;
+}
+.sd-top {
+  height: 66px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.sd-head {
+  margin: 32px 0;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.sd h1 {
+  font-size: clamp(34px, 4vw, 50px);
+  letter-spacing: -0.055em;
+  margin: 0 0 8px;
+}
+.sd-head p {
+  font-size: 15px;
+}
+.sd-pickers label {
+  display: grid;
+  gap: 5px;
+  font:
+    12px "IBM Plex Mono",
+    monospace;
+  color: var(--sub);
+}
+.sd-pickers select {
+  font:
+    500 14px "Inter Variable",
+    sans-serif;
+  color: var(--ink);
+}
+.sd-pair {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.sd-code,
+.sd-preview {
+  min-width: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.sd-code {
+  background: #21252d;
+  color: #f5f6f7;
+  border-color: #21252d;
+}
+.sd-bar {
+  padding: 0 20px;
+  height: 58px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 600;
+}
+.sd-code .sd-bar {
+  border-color: #ffffff22;
+}
+.sd-right {
+  margin-left: auto;
+  gap: 5px;
+}
+.sd-code button,
+.sd-submit button:not(.ru-btn) {
+  font-size: 12px;
+  padding: 6px;
+  gap: 5px;
+  border: 0;
+  background: none;
+}
+.sd-code button {
+  color: #e1e4eb;
+}
+.sd-code button:hover {
+  background: #ffffff24;
+}
+.sd-code button:disabled {
+  opacity: 0.45;
+}
+.sd-code button svg:not(.terrain) {
+  height: 14px;
+  width: 14px;
+}
+.sd-add,
+.sd-validation {
+  font:
+    12px/1.5 "IBM Plex Mono",
+    monospace;
+  min-height: 48px;
+  padding: 9px 16px;
+  color: #c3c9d5;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sd-add button {
+  background: #ffffff0f;
+}
+.sd-validation {
+  color: #98dec0;
+  flex-wrap: nowrap;
+  overflow-wrap: anywhere;
+}
+.sd-validation svg {
+  flex-shrink: 0;
+}
+.sd-bad {
+  color: #ffb59a;
+}
+.sd-code .cm-scroller {
+  font:
+    13px/1.65 "IBM Plex Mono",
+    monospace;
+}
+.sd-code .cm-content {
+  padding: 14px 0;
+}
+.sd-preview {
+  background: color-mix(in srgb, var(--bg), white 3%);
+  min-height: 628px;
+}
+.sd-form {
+  padding: 26px clamp(18px, 3vw, 36px);
+}
+.sd-form h2 {
+  margin: 6px 0 24px;
+  overflow-wrap: anywhere;
+}
+.sd-form form,
+.sd-select {
+  display: grid;
+  gap: 18px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+.sd-select {
+  gap: 6px;
+  font-weight: 600;
+}
+.sd-select select {
+  background: var(--bg);
+  padding: 10px;
+  border: 1px solid var(--sub);
+  font-weight: 400;
+}
+.sd-submit {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  flex-wrap: wrap;
+}
+.sd-submit button:not(.ru-btn) {
+  font-size: 14px;
+}
+.sd-tip {
+  margin: 18px 0 38px;
+  padding: 14px 18px;
+  background: var(--soft);
+  font-size: 14px;
+  border-radius: 8px;
+}
+.sd-tip b {
+  color: var(--accent);
+  margin-right: 8px;
+}
+.sd-trace {
+  border-top: 1px solid var(--line);
+  padding-top: 28px;
+}
+.sd-flow,
+.sd-decision {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 20px 0;
+}
+.sd-flow > * {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font:
+    12px "IBM Plex Mono",
+    monospace;
+  color: var(--sub);
+}
+.sd-flow strong {
+  display: block;
+  margin-top: 8px;
+  font:
+    600 15px "Inter Variable",
+    sans-serif;
+  color: var(--ink);
+}
+.sd-flow a:hover strong,
+.sd-trace p a {
+  color: var(--accent);
+}
+.sd-decision {
+  grid-template-columns: 1fr 0.65fr 1.35fr;
+  overflow-wrap: anywhere;
+}
+.sd details {
+  border-bottom: 1px solid var(--line);
+  padding: 15px 0;
+  font-size: 14px;
+}
+.sd summary {
+  cursor: pointer;
+  font-weight: 550;
+}
+.sd-trace p {
+  font-size: 14px;
+  margin-top: 18px;
+}
+@media (max-width: 940px) {
+  .sd {
+    padding: 0 16px 36px;
+  }
+  .sd-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sd-code .cm-editor {
+    max-height: 320px;
+  }
+  .sd-preview {
+    min-height: 0;
+  }
+  .sd-flow {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sd-bar {
+    padding: 0 10px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .sd-pickers {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .sd-pickers label {
+    min-width: 0;
+  }
+  .sd-pickers select {
+    padding: 10px 4px;
+  }
+  .sd-add {
+    padding: 8px;
+    gap: 4px;
+  }
+  .sd-add button {
+    padding: 5px;
+  }
+  .sd-top small,
+  .sd-preview small {
+    font-size: 10px;
+  }
+  .sd-head {
+    margin: 20px 0;
+  }
+  .sd-code .sd-bar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 50px;
+  }
+}
+@media (max-width: 420px) {
+  .sd-add {
+    font-size: 0;
+    justify-content: space-between;
+    gap: 2px;
+  }
+  .sd-add button {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .sd-bar .sd-right button {
+    padding: 4px;
+  }
+}
