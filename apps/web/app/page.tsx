@@ -11,27 +11,13 @@ import {
   Layers,
   Map,
   Braces,
-  Building2,
   Table2,
   Gauge,
   GitBranch,
   Workflow,
-  FlaskConical,
-  Blocks,
 } from "lucide-react";
-import { work } from "./content";
-const icons = [
-  Layers,
-  Braces,
-  Building2,
-  Map,
-  Table2,
-  Gauge,
-  GitBranch,
-  Workflow,
-  FlaskConical,
-  Blocks,
-];
+import { work, profile, stories } from "./content";
+const icons = [Braces, Layers, Map, Table2, Workflow, Gauge, GitBranch];
 function Terrain() {
   return (
     <svg className="terrain" viewBox="0 0 320 230" aria-hidden="true">
@@ -78,7 +64,14 @@ export default function Home() {
   useEffect(() => {
     set(document.documentElement.dataset.theme === "dark");
     function sync() {
-      const index = work.findIndex((w) => w[0] === location.hash.slice(1));
+      const hash = location.hash.slice(1);
+      const key =
+        hash === "tenants"
+          ? "schema"
+          : ["testing", "pipeline"].includes(hash)
+            ? "migration"
+            : hash;
+      const index = work.findIndex((w) => w[0] === key);
       if (index >= 0) {
         select(index);
         ref.current?.showModal();
@@ -94,7 +87,7 @@ export default function Home() {
         <b className="logo">
           RS<span>.</span>
         </b>
-        <small className="status">Available for work</small>
+
         <button
           aria-label="Toggle theme"
           onClick={() => {
@@ -113,27 +106,33 @@ export default function Home() {
       </nav>
       <header>
         <div>
-          <small>Frontend & platform engineer</small>
+          <small>{profile.title}</small>
           <h1>
-            Ravi Pratap Singh<span>.</span>
+            {profile.name}
+            <span>.</span>
           </h1>
-          <p>
-            I build configurable interfaces and high-performance maps for
-            enterprise software. I spent five years at AiDash building tools
-            used by 100+ utility companies.
-          </p>
+          <p>{profile.summary}</p>
           <div className="links">
-            <a href="mailto:raviand26748@gmail.com">
+            <a href={"mailto:" + profile.email}>
               <Mail size={16} />
-              Email
+              <span className="screen-only">Email</span>
+              <span className="print-only">{profile.email}</span>
             </a>
-            <a href="https://github.com/ravirps">
+            <a
+              className="print-only"
+              href={"tel:" + profile.phone.replaceAll(" ", "")}
+            >
+              {profile.phone}
+            </a>
+            <a href={profile.github}>
               GitHub <ArrowUpRight />
             </a>
-            <a href="https://linkedin.com/in/ravi-singh-iitbhu">
+            <a href={profile.linkedin}>
               LinkedIn <ArrowUpRight />
             </a>
-            <em>Bengaluru, India</em>
+            <a className="print-only" href={profile.portfolio}>
+              Portfolio ↗
+            </a>
           </div>
         </div>
         <Terrain />
@@ -145,8 +144,9 @@ export default function Home() {
             <h2>AiDash</h2>
             <time>Apr 2021 — Jun 2026</time>
           </div>
-          <strong>Software Engineer II</strong>
-          <p className="path">Intern → SDE 1 → SDE 2</p>
+          <strong>Software Engineer (SDE 2) · Bangalore, India</strong>
+          <p className="path">Software Engineering Intern → SDE 1 → SDE 2</p>
+          <p>IVMS · Vegetation management platform for utility companies</p>
           <div className="guide">
             Select an achievement to explore the solution
           </div>
@@ -168,14 +168,12 @@ export default function Home() {
         </article>
       </section>
       <section>
-        <aside>02 / Expertise</aside>
+        <aside>02 / Technical skills</aside>
         <article>
-          {[
-            "React · TypeScript · Next.js · Storybook",
-            "Mapbox GL JS · AG Grid · Redux-Saga · React Query",
-            "Cypress · Playwright · Jest · Webpack · Vite",
-          ].map((t) => (
-            <p key={t}>{t}</p>
+          {profile.skills.map(([category, items]) => (
+            <p key={category}>
+              <strong>{category}</strong> · {items}
+            </p>
           ))}
         </article>
       </section>
@@ -183,14 +181,14 @@ export default function Home() {
         <aside>03 / Education</aside>
         <article>
           <div className="line">
-            <b>IIT (BHU) Varanasi</b>
-            <time>2017 — 2021</time>
+            <b>Indian Institute of Technology (BHU), Varanasi</b>
+            <time>Jul 2017 — Jun 2021</time>
           </div>
-          <p>B.Tech in Chemical Engineering · 8.13/10</p>
+          <p>Bachelor of Technology in Chemical Engineering · CGPA 8.13/10</p>
         </article>
       </section>
       <footer>
-        <a href="mailto:raviand26748@gmail.com">raviand26748@gmail.com ↗</a>
+        <a href={"mailto:" + profile.email}>{profile.email} ↗</a>
       </footer>
       <dialog
         ref={ref}
@@ -215,8 +213,8 @@ export default function Home() {
           <a
             className="cta"
             href={
-              id === "ui"
-                ? "/storybook/?path=/story/ravi-ui-inspection-workspace--plan-inspections"
+              id === "ui" || id === "screens" || id === "map"
+                ? "/storybook/?path=/story/" + stories[id]
                 : "/lab/" + id + "/"
             }
           >
@@ -224,7 +222,20 @@ export default function Home() {
             <ArrowUpRight />
           </a>
           <p>
-            <a href="https://github.com/ravirps/portfolio/tree/interactive-resume">
+            {id === "migration" && (
+              <>
+                <a href="/lab/testing/">Test report ↗</a> ·{" "}
+                <a href="/lab/pipeline/">CI/CD pipeline ↗</a>
+                <br />
+              </>
+            )}
+            {id === "map" && (
+              <>
+                <a href="/lab/map/">Try layer filtering ↗</a>
+                <br />
+              </>
+            )}
+            <a href="https://github.com/ravirps/portfolio/tree/main">
               View source ↗
             </a>
           </p>

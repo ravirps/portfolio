@@ -1,4 +1,5 @@
-import { cpSync } from "node:fs";
+import { cpSync, rmSync } from "node:fs";
+rmSync("dist", { recursive: true, force: true });
 cpSync("apps/web/out", "dist", { recursive: true });
 cpSync("packages/ui/storybook-static", "dist/storybook", { recursive: true });
 import { copyFileSync } from "node:fs";

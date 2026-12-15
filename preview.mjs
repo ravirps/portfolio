@@ -14,7 +14,13 @@ try {
     await page.evaluate(() =>
       document
         .querySelectorAll(".row")
-        .forEach((a) => a.removeAttribute("href")),
+        .forEach(
+          (a) =>
+            (a.href =
+              document.querySelector("a.print-only[href^=https]").origin +
+              "/" +
+              a.hash),
+        ),
     );
     await page.pdf({
       path: "apps/web/public/Ravi-Pratap-Singh.pdf",
@@ -23,17 +29,30 @@ try {
     await page.screenshot({ path: "/tmp/ravi-home.png" });
   } else {
     page.setDefaultTimeout(10000);
+    if ((await page.locator(".row").count()) !== 7)
+      throw Error("Expected seven experience entries");
+    for (const id of [
+      "schema",
+      "ui",
+      "map",
+      "grid",
+      "screens",
+      "performance",
+      "migration",
+    ]) {
+      await page.locator('.row[href="#' + id + '"]').waitFor();
+    }
     await page.locator(".row").first().click();
     await page.locator("dialog[open]").waitFor();
     await page.keyboard.press("Escape");
     for (const [id, selector] of Object.entries({
       schema: ".cm-content",
-      tenants: "select",
+
       grid: ".ag-row",
       map: ".leaflet-container",
       performance: "button",
       migration: "pre",
-      state: "button",
+
       testing: "li",
       pipeline: "pre",
     })) {

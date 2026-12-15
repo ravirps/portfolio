@@ -105,21 +105,7 @@ aside {
   text-transform: uppercase;
   letter-spacing: 1px;
 }
-.status {
-  color: var(--sub);
-  text-transform: none;
-  letter-spacing: 0;
-}
-.status:before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #279563;
-  margin-right: 9px;
-  box-shadow: 0 0 0 4px #27956315;
-}
+
 .cta {
   display: inline-flex;
   background: var(--ink);
@@ -326,9 +312,7 @@ fieldset label {
     height: 72px;
     gap: 5px;
   }
-  .status {
-    font-size: 10px;
-  }
+
   .cta {
     font-size: 12px;
     padding: 9px;
@@ -412,12 +396,23 @@ fieldset label {
     margin: 0;
     max-width: none;
   }
-  .links a:first-child {
-    font-size: 0;
+  .screen-only {
+    display: none;
   }
-  .links a:first-child:after {
-    content: "raviand26748@gmail.com";
-    font-size: 11px;
+  .links {
+    gap: 14px;
+  }
+  .row p,
+  header p,
+  body {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .row {
+    padding: 6px 0;
+  }
+  article > p {
+    margin: 3px 0;
   }
   .links em {
     width: auto;
@@ -442,11 +437,35 @@ fieldset label {
     font-size: 12px;
     margin-left: 5px;
   }
-  .status {
-    white-space: nowrap;
-    margin-right: auto;
+}
+
+@media screen {
+  .links .print-only {
+    display: none;
   }
-  .logo {
-    margin-right: 12px;
+  article > p strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  section:nth-of-type(2) article > p {
+    margin-bottom: 9px;
+  }
+}
+@media screen and (max-width: 760px) {
+  .line {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .line time {
+    white-space: nowrap;
+  }
+  .path {
+    margin: 8px 0;
+  }
+  .row > div {
+    min-width: 0;
+  }
+  .row p {
+    overflow-wrap: anywhere;
   }
 }

@@ -1,62 +1,10 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useState, useEffect } from "react";
-import { Toggle, Panels, TextField } from "@ravi/ui";
-import { parse, Field } from "./model";
+import { Panels } from "@ravi/ui";
+
 const Grid = dynamic(() => import("./grid"), { ssr: false }),
   Geo = dynamic(() => import("./geo"), { ssr: false });
-function SwitchField({ label }: { label: string }) {
-  const [v, set] = useState(false);
-  return <Toggle label={label} value={v} onChange={set} />;
-}
-function Form({ json }: { json: string }) {
-  let fields: Field[];
-  try {
-    fields = parse(json);
-  } catch (e) {
-    return <p role="alert">{String(e)}</p>;
-  }
-  return (
-    <fieldset>
-      <legend>Inspection form</legend>
-      {fields.map(({ type, label }, i) =>
-        type === "text" ? (
-          <TextField key={i} label={label} />
-        ) : (
-          <SwitchField key={i} label={label} />
-        ),
-      )}
-    </fieldset>
-  );
-}
-function Tenants() {
-  const [i, set] = useState(0),
-    [options, change] = useState([true, false]);
-  return (
-    <>
-      <div className="tools">
-        <select aria-label="Utility" onChange={(e) => set(+e.target.value)}>
-          <option value="0">Valley Electric</option>
-          <option value="1">Coastal Power</option>
-        </select>
-        <Toggle
-          label="Allow escalation"
-          value={options[i]}
-          onChange={(v) => change(options.map((x, j) => (j === i ? v : x)))}
-        />
-      </div>
-      <Form
-        key={i}
-        json={JSON.stringify([
-          { type: "text", label: i ? "Circuit ID" : "Pole ID" },
-          ...(options[i]
-            ? [{ type: "switch", label: "Dispatch supervisor" }]
-            : []),
-        ])}
-      />
-    </>
-  );
-}
 function Bench() {
   const [results, set] = useState<number[]>([]);
   function measure(count: number) {
@@ -91,55 +39,6 @@ function Bench() {
     </>
   );
 }
-function Trace() {
-  const [cache, save] = useState<number[]>([]),
-    [log, write] = useState<string[]>([]),
-    [busy, set] = useState(false);
-  async function select(id: number) {
-    const trace = ["UI selected asset " + id, "Workflow checked query cache"];
-    if (cache.includes(id)) {
-      write([...trace, "Cache hit", "Rendered asset " + id]);
-      return;
-    }
-    set(true);
-    write([...trace, "Fetching…"]);
-    await new Promise((resolve) => setTimeout(resolve, 550));
-    save([...cache, id]);
-    write([
-      ...trace,
-      "Cache miss → simulated API response",
-      "Saved to cache",
-      "Rendered asset " + id,
-    ]);
-    set(false);
-  }
-  return (
-    <>
-      <div className="tools">
-        {[1001, 1002].map((id) => (
-          <button key={id} disabled={busy} onClick={() => select(id)}>
-            Asset {id}
-          </button>
-        ))}
-        <button
-          disabled={busy}
-          onClick={() => {
-            save([]);
-            write([]);
-          }}
-        >
-          Clear cache
-        </button>
-      </div>
-      Cached IDs · {cache.join(", ") || "none"}
-      <ol aria-live="polite">
-        {log.map((t) => (
-          <li key={t}>{t}</li>
-        ))}
-      </ol>
-    </>
-  );
-}
 function Report() {
   const [data, set] = useState<{
     coverage: number;
@@ -167,16 +66,13 @@ function Report() {
 }
 export default function Demo({ id }: { id: string }) {
   switch (id) {
-    case "tenants":
-      return <Tenants />;
     case "map":
       return <Geo />;
     case "grid":
       return <Grid />;
     case "performance":
       return <Bench />;
-    case "state":
-      return <Trace />;
+
     case "testing":
       return <Report />;
     case "migration":

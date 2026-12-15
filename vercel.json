@@ -2,5 +2,17 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": null,
-  "installCommand": "npm ci"
+  "installCommand": "npm ci",
+  "redirects": [
+    {
+      "source": "/lab/tenants/",
+      "destination": "/lab/schema/",
+      "permanent": false
+    },
+    {
+      "source": "/lab/state/",
+      "destination": "/",
+      "permanent": false
+    }
+  ]
 }

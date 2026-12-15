@@ -183,7 +183,7 @@ export default function Playground() {
         <a href="/#schema">
           <ArrowLeft /> Résumé
         </a>
-        <small>02 / Engineering lab</small>
+        <small>01 / Engineering lab</small>
       </div>
       <div className="sd-head">
         <div>
