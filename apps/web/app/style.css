@@ -469,3 +469,45 @@ fieldset label {
     overflow-wrap: anywhere;
   }
 }
+.demo-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -8px 0 21px 56px;
+}
+.demo-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 550;
+  padding: 7px 12px;
+  line-height: 1.4;
+}
+.demo-links a:last-child {
+  background: var(--soft);
+}
+.demo-links svg:not(.terrain) {
+  width: 15px;
+  height: 15px;
+  color: var(--accent);
+}
+.demo-links a:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+}
+@media (max-width: 760px) {
+  .demo-links {
+    margin-left: 41px;
+  }
+  .demo-links a {
+    padding: 10px 9px;
+    gap: 5px;
+  }
+}
+@media print {
+  .demo-links {
+    display: none;
+  }
+}

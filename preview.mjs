@@ -42,6 +42,20 @@ try {
     ]) {
       await page.locator('.row[href="#' + id + '"]').waitFor();
     }
+    const stories = (
+      await (await page.request.get(url + "/storybook/index.json")).json()
+    ).entries;
+    const buttons = page.locator(".demo-links a");
+    if ((await buttons.count()) !== 12) throw Error("Missing direct links");
+    for (const button of await buttons.all()) {
+      const link = new URL(await button.getAttribute("href"), url);
+      const id =
+        link.searchParams.get("id") ||
+        link.searchParams.get("path")?.split("/").pop();
+      if (id && !stories[id]) throw Error("Unknown story " + id);
+      if (!(await page.request.get(link.href)).ok())
+        throw Error("Broken demo " + link);
+    }
     await page.locator(".row").first().click();
     await page.locator("dialog[open]").waitFor();
     await page.keyboard.press("Escape");

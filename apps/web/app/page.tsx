@@ -2,6 +2,8 @@
 import { useRef, useState, useEffect } from "react";
 import {
   ArrowUpRight,
+  BookOpen,
+  Play,
   Download,
   Moon,
   Sun,
@@ -16,7 +18,7 @@ import {
   GitBranch,
   Workflow,
 } from "lucide-react";
-import { work, profile, stories } from "./content";
+import { work, profile, stories, demos } from "./content";
 const icons = [Braces, Layers, Map, Table2, Workflow, Gauge, GitBranch];
 function Terrain() {
   return (
@@ -148,21 +150,48 @@ export default function Home() {
           <p className="path">Software Engineering Intern → SDE 1 → SDE 2</p>
           <p>IVMS · Vegetation management platform for utility companies</p>
           <div className="guide">
-            Select an achievement to explore the solution
+            Select an achievement for details or open a demo below.
           </div>
           {work.map(([key, name, body], j) => {
             const Icon = icons[j];
+            const story =
+              key === "migration" || key === "performance"
+                ? null
+                : stories[key];
             return (
-              <a className="row" key={key} href={"#" + key}>
-                <i>
-                  <Icon />
-                </i>
-                <div>
-                  <b>{name}</b>
-                  <p>{body}</p>
+              <div key={key}>
+                <a className="row" href={"#" + key}>
+                  <i>
+                    <Icon />
+                  </i>
+                  <div>
+                    <b>{name}</b>
+                    <p>{body}</p>
+                  </div>
+                  <ChevronRight />
+                </a>
+                <div className="demo-links" role="group" aria-label={name}>
+                  {story && (
+                    <a
+                      href={"/storybook/?path=/story/" + story}
+                      aria-label={name + " Storybook"}
+                    >
+                      <BookOpen />
+                      Storybook
+                    </a>
+                  )}
+                  <a
+                    href={demos[key]}
+                    aria-label={
+                      name +
+                      (key === "migration" ? " walkthrough" : " live demo")
+                    }
+                  >
+                    <Play />
+                    {key === "migration" ? "Walkthrough" : "Live demo"}
+                  </a>
                 </div>
-                <ChevronRight />
-              </a>
+              </div>
             );
           })}
         </article>

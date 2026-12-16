@@ -110,7 +110,22 @@ export const examples = [
   ],
 ] as const;
 export const stories = {
+  schema: "ravi-ui-sdui-linked--playground",
+  grid: "ravi-ui-sdui-table--playground",
   ui: "ravi-ui-inspection-workspace--plan-inspections",
   map: "ravi-ui-sdui-map--playground",
   screens: "ravi-ui-sdui-linked--playground",
+};
+
+type Achievement = (typeof work)[number][0];
+const canvas = (id: string) =>
+  "/storybook/iframe.html?id=" + id + "&viewMode=story";
+export const demos: Record<Achievement, string> = {
+  schema: "/lab/schema/",
+  ui: canvas(stories.ui),
+  map: canvas(stories.map),
+  grid: "/lab/grid/",
+  screens: canvas(stories.screens),
+  performance: "/lab/performance/",
+  migration: "/lab/migration/",
 };
