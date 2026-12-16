@@ -104,3 +104,19 @@ test.each([
     ),
   ).toThrow();
 });
+test("map layers accept valid overrides and reject invalid opacity or unknown layers", () => {
+  const field = { ...mapExample, id: "map1", label: "Network" };
+  const read = (layers: unknown) =>
+    decode(
+      JSON.stringify({ title: "Overlay", fields: [{ ...field, layers }] }),
+    );
+  const zones = {
+    visible: false,
+    color: "#eca348",
+    opacity: 0.72,
+    minZoom: 11,
+  };
+  expect(read({ zones }).fields[0]).toMatchObject({ layers: { zones } });
+  expect(() => read({ zones: { ...zones, opacity: 1.1 } })).toThrow();
+  expect(() => read({ customUrl: zones })).toThrow();
+});

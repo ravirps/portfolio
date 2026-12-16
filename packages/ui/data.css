@@ -137,7 +137,9 @@
   pointer-events: none;
   overflow: hidden;
   color: white;
-  font: 700 13px/1 system-ui, sans-serif;
+  font:
+    700 13px/1 system-ui,
+    sans-serif;
   font-variant-numeric: tabular-nums;
   user-select: none;
 }
@@ -145,4 +147,90 @@
   position: absolute;
   top: 0;
   left: 0;
+}
+.vt-panel {
+  color: var(--ru-fg);
+  margin: 14px 0;
+}
+.vt-controls,
+.vt-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.vt-panel button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  border: 1px solid var(--ru-line);
+  border-radius: 7px;
+  padding: 8px 10px;
+  font: 500 13px system-ui;
+  color: inherit;
+  background: var(--ru-bg);
+}
+.vt-panel button[aria-pressed="false"] {
+  opacity: 0.66;
+  text-decoration: line-through;
+}
+.vt-panel button[aria-pressed="false"] i {
+  visibility: hidden;
+}
+.vt-panel i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.vt-stats {
+  justify-content: space-between;
+  background: var(--ru-soft);
+  padding: 12px 14px;
+  border-radius: 9px;
+  margin-top: 12px;
+}
+.vt-stats strong {
+  display: block;
+  font: 600 18px/1.3 system-ui;
+  font-variant-numeric: tabular-nums;
+}
+.vt-panel small {
+  font: 11px monospace;
+  color: var(--ru-muted);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.vt-panel summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+.vt-panel details {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ru-line);
+  border-top: 0;
+}
+.vt-panel code {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.vt-panel p {
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 10px 0;
+}
+.vt-panel button:hover {
+  border-color: var(--ru-accent);
+}
+@media (max-width: 540px) {
+  .vt-stats button {
+    width: 100%;
+    justify-content: center;
+  }
+  .vt-panel button {
+    padding: 8px;
+  }
+  .vt-stats {
+    padding: 10px;
+  }
 }

@@ -1,5 +1,6 @@
 export default {
   framework: "@storybook/react-vite",
+  staticDirs: [{ from: "../../../apps/web/public/tiles", to: "/tiles" }],
   async viteFinal(config: import("vite").UserConfig) {
     const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
     return {

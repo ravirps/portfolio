@@ -81,6 +81,27 @@ export async function checkDataViews(page, url) {
       .waitFor({ state: "hidden" });
     await counts.first().waitFor();
     console.log("Cluster counts and zoom OK");
+    const tile = page.waitForResponse(
+      (r) => r.url().includes("/tiles/inspection-v1/14/") && r.ok(),
+    );
+    await page.getByRole("button", { name: /Street detail/ }).click();
+    await tile;
+    await page.waitForFunction(
+      () =>
+        Number(
+          document
+            .querySelector(".vt-stats div:nth-child(3) strong")
+            ?.textContent.replaceAll(",", ""),
+        ) > 100,
+    );
+    const network = page.getByRole("button", { name: "Network", exact: true });
+    await network.click();
+    await page.waitForFunction(
+      () =>
+        document.querySelector(".vt-stats div:nth-child(3) strong")
+          ?.textContent === "0",
+    );
+    console.log("Viewport vector tiles and layer controls OK");
   }
   console.log("Linked SDUI components OK");
 }

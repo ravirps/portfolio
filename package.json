@@ -7,19 +7,25 @@
   ],
   "packageManager": "npm@10.9.8",
   "scripts": {
-    "build": "npm test && turbo run build && node publish.mjs",
+    "build": "npm test && npm run tiles && turbo run build && node publish.mjs",
     "dev": "npm run dev -w web",
-    "test": "vitest run --coverage && node report.mjs"
+    "test": "vitest run --coverage && node report.mjs",
+    "tiles": "node scripts/tiles.mjs",
+    "predev": "npm run tiles"
   },
   "devDependencies": {
+    "@mapbox/vector-tile": "^3.0.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "^5.1.2",
+    "geojson-vt": "^5.0.4",
+    "pbf": "^5.2.1",
     "playwright": "^1.66.0",
     "prettier": "^3.10.3",
     "turbo": "^2.11.14",
     "typescript": "5.9",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vt-pbf": "^3.1.3"
   }
 }

@@ -54,10 +54,10 @@ export function Explorer({ mode }: { mode: "table" | "map" | "linked" }) {
         {mode === "table"
           ? "Sort or filter the columns. Change their order or page size in JSON."
           : mode === "map"
-            ? "Select a marker or zoom into a cluster. Edit highRisk, zoom or cluster below."
+            ? "Toggle layers or try Street detail to load vector tiles. The synthetic network contains 150,000 segments and 70,000 work locations."
             : "Select a row to locate its asset, or choose a marker to reveal its row."}
       </p>
-      <details open={mode !== "linked"}>
+      <details open={mode === "table"}>
         <summary>Configuration JSON</summary>
         <textarea
           aria-label="Component JSON"

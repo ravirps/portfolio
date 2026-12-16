@@ -48,7 +48,7 @@ export const work = [
     "Developed AiDash Map with React Map GL and Mapbox GL JS, including configurable layers, clustering, vector tiles and viewport-based loading. Validated scalability with 150K+ segments and 70K work locations.",
     "Explore Mapbox",
     "I built the map as a reusable component. It loaded data for the current viewport so users could explore large datasets.",
-    "Zoom into clusters or edit the map configuration. This example uses 120 synthetic assets.",
+    "Toggle layers, zoom into clusters and inspect vector tile requests. The map uses synthetic data.",
   ],
   [
     "grid",
@@ -102,11 +102,11 @@ export const examples = [
   ],
   [
     "map",
-    "Map filtering example",
+    "Utility network map",
     "",
     "",
-    "This independent example uses Leaflet and synthetic records to demonstrate layer filtering.",
-    "Pan, zoom and filter simulated inspections by risk.",
+    "Mapbox GL JS requests vector tiles for the viewport. Overview tiles contain simplified routes. Street-level tiles contain 150,000 synthetic segments and 70,000 work locations across the dataset. A separate layer clusters 120 selectable inspections.",
+    "Try Street detail, then pan across the network. Expand Vector tiles to inspect requests as the visible area changes.",
   ],
 ] as const;
 export const stories = {
@@ -123,7 +123,7 @@ const canvas = (id: string) =>
 export const demos: Record<Achievement, string> = {
   schema: "/lab/schema/",
   ui: canvas(stories.ui),
-  map: canvas(stories.map),
+  map: "/lab/map/",
   grid: "/lab/grid/",
   screens: canvas(stories.screens),
   performance: "/lab/performance/",

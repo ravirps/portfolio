@@ -6,6 +6,7 @@ import type { Map as GLMap } from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { type Inspection, type TableConfig, type MapConfig } from "./schemas";
 import "./data.css";
+import { installTiles, OverlayLayers } from "./OverlayLayers";
 type Props<C> = {
   config: C;
   rows: Inspection[];
@@ -116,6 +117,8 @@ function showClusterCounts(map: GLMap) {
         labels.set(id, label);
         overlay.append(label);
       }
+      if (label.textContent !== String(count))
+        label.textContent = String(count);
       const point = map.project(
         feature.geometry.coordinates as [number, number],
       );
@@ -145,6 +148,7 @@ export function InspectionMap({
     [map, setMap] = useState<GLMap>(),
     [error, fail] = useState(""),
     [fallback, useFallback] = useState(false);
+  const [requests, log] = useState<string[]>([]);
   const callback = useRef(onSelect);
   callback.current = onSelect;
   const access = !fallback && token?.startsWith("pk.") ? token : undefined;
@@ -158,6 +162,7 @@ export function InspectionMap({
       m: GLMap | undefined,
       observer: ResizeObserver | undefined;
     fail("");
+    log([]);
     async function mount() {
       const gl = access
         ? (await import("mapbox-gl")).default
@@ -165,6 +170,14 @@ export function InspectionMap({
       if (disposed || !el.current) return;
       const instance = new gl.Map({
         container: el.current,
+        transformRequest(url) {
+          const tile = url.match(
+            /\/tiles\/inspection-v1\/(\d+\/\d+\/\d+)\.pbf/,
+          );
+          if (tile && !disposed)
+            log((old) => (old.includes(tile[1]) ? old : [...old, tile[1]]));
+          return { url };
+        },
         accessToken: access,
         center: [lng, lat],
         zoom: config.zoom,
@@ -182,7 +195,18 @@ export function InspectionMap({
                     '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
                 },
               },
-              layers: [{ id: "streets", type: "raster", source: "base" }],
+              layers: [
+                {
+                  id: "streets",
+                  type: "raster",
+                  source: "base",
+                  paint: {
+                    "raster-saturation": -0.68,
+                    "raster-contrast": -0.24,
+                    "raster-brightness-min": 0.22,
+                  },
+                },
+              ],
             },
       });
       m = instance;
@@ -194,23 +218,18 @@ export function InspectionMap({
       observer.observe(el.current);
       instance.on("error", (e) => {
         if (disposed) return;
-        if (access) useFallback(true);
+        if (access && !("sourceId" in e && e.sourceId === "network"))
+          useFallback(true);
         else fail("Some map resources could not load. Check your connection.");
       });
       instance.once("style.load", () => {
         if (disposed) return;
+        installTiles(instance);
         instance.addSource("assets", {
           type: "geojson",
           cluster: config.cluster,
           clusterRadius: 34,
-          data: {
-            type: "FeatureCollection",
-            features: data.map((r) => ({
-              type: "Feature",
-              properties: { asset: r.asset, risk: r.risk },
-              geometry: { type: "Point", coordinates: [r.lng, r.lat] },
-            })),
-          },
+          data: { type: "FeatureCollection", features: [] },
         });
         instance.addLayer({
           id: "markers",
@@ -271,7 +290,18 @@ export function InspectionMap({
       m?.remove();
       setMap(undefined);
     };
-  }, [access, lng, lat, config.zoom, config.cluster, config.highRisk, data]);
+  }, [access, lng, lat, config.zoom, config.cluster]);
+  useEffect(() => {
+    if (!map?.getCanvas()?.isConnected) return;
+    map.getSource<import("mapbox-gl").GeoJSONSource>("assets")?.setData({
+      type: "FeatureCollection",
+      features: data.map((r) => ({
+        type: "Feature",
+        properties: { asset: r.asset, risk: r.risk },
+        geometry: { type: "Point", coordinates: [r.lng, r.lat] },
+      })),
+    });
+  }, [data, map]);
   const active = data.find((r) => r.asset === selected);
   useEffect(() => {
     if (!map || !active || !map.getCanvas()?.isConnected) return;
@@ -301,11 +331,23 @@ export function InspectionMap({
     <div className="geo-data">
       <div ref={el} className="geo-canvas" />
       {error && <div role="status">{error}</div>}
+      {map && (
+        <OverlayLayers
+          key={JSON.stringify(config.layers)}
+          map={map}
+          config={config}
+          requests={requests}
+        />
+      )}
       <div className="geo-key">
         <b>{data.length} assets</b>
         <div>● Below {config.highRisk}</div>
         <div>● Risk ≥ {config.highRisk}</div>
-        {config.cluster && <div>● Cluster</div>}
+        {config.cluster && (
+          <div style={{ color: config.layers?.inspections?.color }}>
+            ● Cluster
+          </div>
+        )}
       </div>
       <div className="geo-tools">
         <select

@@ -511,3 +511,12 @@ fieldset label {
     display: none;
   }
 }
+.utility-lab .geo-canvas {
+  height: clamp(345px, 53vh, 580px);
+}
+.utility-lab .tools {
+  justify-content: space-between;
+}
+.utility-lab .ru-range {
+  width: min(320px, 100%);
+}

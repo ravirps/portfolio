@@ -63,7 +63,7 @@ try {
       schema: ".cm-content",
 
       grid: ".ag-row",
-      map: ".leaflet-container",
+      map: ".geo-canvas",
       performance: "button",
       migration: "pre",
 

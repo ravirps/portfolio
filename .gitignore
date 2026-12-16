@@ -9,3 +9,4 @@ storybook-static
 apps/web/out
 apps/web/public/tests.json
 apps/web/public/report.json
+apps/web/public/tiles/
